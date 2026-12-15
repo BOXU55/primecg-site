@@ -1,0 +1,62 @@
+/* 3D drawings (assets/draw3d.js). Without .d3-on the SVG fallback and the plain key are shown. */
+.drawing.d3{position:relative}
+.d3-stage{position:relative}
+.d3-stage[hidden],.d3 .key[hidden]{display:none}
+.d3-pins,.d3-switch{display:none}
+/* .js is set on <html> by the inline FIT script before first paint: reserve the 3D geometry (stage 720:470,
+   home switch row) so nothing below moves when draw3d.js starts. Without JS nothing here applies. */
+.js .d3-stage{aspect-ratio:720/470}
+.js .d3:not(.d3-on) .d3-fallback{position:absolute;inset:0;display:flex;align-items:center}
+.js .d3:not(.d3-on) .d3-fallback>svg{width:100%}
+.js .d3:not(.d3-on) .d3-switch{display:flex;visibility:hidden;margin:0 0 20px}
+.d3-on .d3-fallback{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.d3-canvas{display:block;width:100%;height:auto;aspect-ratio:720/470;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.d3-canvas.is-drag{cursor:grabbing}
+.d3-on .d3-pins{display:block;position:absolute;inset:0;z-index:2;pointer-events:none}
+
+/* numbered pins over the model */
+/* glass discs: translucent charcoal that blurs the lines behind it, a top highlight and a thin gold ring */
+/* The box stays in the middle of the stage: draw3d.js writes each pin's place to its left and top (in %), but !important
+   keeps them here and draw3d.js moves the pin with transform only, so a turning model causes no layout shift. */
+.d3-pin{position:absolute;left:50%!important;top:50%!important;box-sizing:border-box;width:30px;height:30px;margin:0;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);border:1.2px solid var(--gold-l);border-radius:50%;
+  background:radial-gradient(circle at 50% 0,rgba(255,255,255,.14),rgba(255,255,255,0) 62%),rgba(22,21,23,.62);-webkit-backdrop-filter:blur(5px) saturate(140%);backdrop-filter:blur(5px) saturate(140%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 8px -1px rgba(0,0,0,.55);
+  color:var(--gold-l);font:600 15px/1 var(--sans);font-variant-numeric:tabular-nums;text-decoration:none;pointer-events:auto;cursor:pointer;opacity:0}
+/* the active pin is a small 3D gold disc, the same treatment as the primary buttons */
+.d3-pin.is-on{border-color:rgba(111,76,42,.6);color:var(--charcoal);opacity:1!important;-webkit-backdrop-filter:none;backdrop-filter:none;
+  background:linear-gradient(180deg,var(--gold-l) 0%,#CDA266 45%,var(--gold) 78%,var(--gold-d) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,240,214,.8),inset 0 -1px 2px rgba(111,76,42,.3),0 2px 0 #6F4C2A,0 6px 12px -2px rgba(0,0,0,.6)}
+/* a pin whose part is hidden behind the model: no ring, small and faint (draw3d.js sets scale and opacity) */
+/* without backdrop blur the model lines would show through the pin digits: make the disc nearly opaque */
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.d3-pin:not(.is-on):not(.is-hid){background-color:rgba(22,21,23,.9)}}
+.d3-pin.is-hid{border-color:transparent;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.d3-pin:focus-visible{outline:2px solid var(--gold-l);outline-offset:3px;border-radius:50%}
+@media (prefers-reduced-motion:no-preference){
+  .d3-pin{transition:background-color .2s,color .2s,box-shadow .2s}
+  .d3-pin.is-on::after{content:"";position:absolute;inset:-1.4px;border:1.4px solid var(--gold-l);border-radius:50%;pointer-events:none;animation:d3-pulse 1.6s ease-out infinite}
+}
+@keyframes d3-pulse{from{transform:scale(1);opacity:.85}to{transform:scale(1.85);opacity:0}}
+
+/* key rows linked to the pins */
+.d3 .key a.is-on{color:var(--gold-l)}
+
+/* Residential / Commercial switch (home page): a glass track with a 3D gold thumb that slides to the pressed option.
+   The thumb is the first button's ::before; it moves by one button width when the second option is pressed. */
+.d3-on .d3-switch{display:flex;margin:0 0 20px}
+.d3-switch{position:relative;isolation:isolate;padding:4px;border:1px solid rgba(222,175,111,.45);border-radius:4px;
+  background:rgba(255,255,255,.05);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.3),0 8px 20px -10px rgba(0,0,0,.7)}
+.d3-switch button{position:relative;flex:1 1 0;min-width:0;margin:0;padding:11px 16px;-webkit-appearance:none;appearance:none;border:0;border-radius:2px;background:transparent;color:var(--on-dark);font:600 12px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+.d3-switch button:first-child::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:2px;pointer-events:none;border:1px solid rgba(111,76,42,.55);
+  background:linear-gradient(180deg,var(--gold-l) 0%,#CDA266 40%,var(--gold) 74%,var(--gold-d) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,240,214,.75),inset 0 -1px 2px rgba(111,76,42,.3),0 2px 0 #6F4C2A,0 6px 10px -4px rgba(0,0,0,.65)}
+.d3-switch button:first-child[aria-pressed="false"]::before{transform:translateX(100%)}
+.d3-switch button[aria-pressed="true"]{color:var(--charcoal);cursor:default}
+.d3-switch button[aria-pressed="false"]:hover{color:var(--gold-l);background:rgba(255,255,255,.06)}
+/* the focus ring sits inside the option, within the track padding: gold on the glass, charcoal on the gold thumb */
+.d3-switch button:focus-visible{outline:2px solid var(--gold-l);outline-offset:-5px}
+.d3-switch button[aria-pressed="true"]:focus-visible{outline-color:var(--charcoal)}
+@media (prefers-reduced-motion:no-preference){
+  .d3-switch button{transition:color .3s,background-color .2s}
+  .d3-switch button:first-child::before{transition:transform .35s cubic-bezier(.3,.7,.25,1)}
+}

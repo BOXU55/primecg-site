@@ -1,0 +1,326 @@
+/* PRIME CONSTRUCTION GROUP: the quote form on quote.html. Two modes, set by tools/build.py (WEB3FORMS_KEY):
+   - No key (the form has no access_key field): the form sends nothing over the network. When the details are valid it
+     opens the visitor's own email app with them (a mailto link to info@primecg.ca), and shows a panel with a button that
+     opens that email again, for when the app did not open. The visitor sends the email from their own email app.
+   - Key set: the form sends the details itself, in one POST to Web3Forms (W3F_URL, JSON), which emails them to
+     info@primecg.ca. When Web3Forms confirms, the form is replaced by a "Request received" panel. When it does not (an
+     error answer, no network, no answer within SEND_TIMEOUT), the email-app path above takes over with the same details,
+     so a request is never lost without the visitor knowing.
+   Nothing typed into the form is ever written to the console or stored. */
+(function () {
+  'use strict';
+  var form = document.getElementById('qform');
+  if (!form) return;
+
+  var EMAIL = 'info@primecg.ca', PHONE = '+1 437-771-1517', TEL = 'tel:+14377711517';
+  var MSG = {
+    // owner (r17): the email app opens on the first valid click, so the lead says so; the second form is for a message
+    // too long for the link, where the full message has to be copied into the email before sending (the copy block below says how)
+    ready: 'Your email app should now be open with your details. Press Send there. If it did not open, use the button below.',
+    readyCut: 'Your email app should now be open with your details. Before you press Send there, copy your full message into the email (see below). If it did not open, use the button below.',
+    readyReach: ['If that does not work either, write to ', ' or call ', '.'],  // after the button: the lead already says to use it
+    failed: 'Sorry, your request could not be sent.',
+    reach: ['Please email ', ' or call ', '.'],
+    mailBtn: 'Open email with these details',
+    long: 'Your message is too long to pass to your email app in full, so only the first part is in the email. Copy the full message and paste it into the email.',
+    copyBtn: 'Copy full message', copied: 'Message copied', copyFail: 'Select the message in the form and copy it',
+    cutNote: '[Message shortened: please paste the full message here.]',
+    // key set: the leads when Web3Forms did not take the request (the second for a message too long for the link). The email
+    // app is opened as in the key-empty mode, but the answer (or the time-out) can come after the browser stops treating it as
+    // the visitor's own action, and the browser may then not open it; so these leads do not say that it is open.
+    notSent: ['Your request could not be sent from this page. If your email app opened with your details, press Send there. If it did not, use the button below.',
+      'Your request could not be sent from this page. If your email app opened with your details, copy your full message into the email (see below) before you press Send there. If it did not, use the button below.'],
+    sending: 'Sending…'
+  };
+  // Chrome and Edge on Windows do not pass a mailto link longer than 2,048 characters to the mail app, so the link stays under that
+  var MAX_HREF = 2000;
+  // a submit that would open the same email again within this many ms (the second click of a double-click, or a quick
+  // second click while the email app is still starting) only rebuilds the panel, so the visitor gets one email, not two
+  var OPEN_GAP = 2000;
+  // Web3Forms (key set). The request is under 3 KB; Web3Forms normally answers within a second or two. 15 s leaves room
+  // for a slow mobile connection, and the visitor is still on the page to use the email fallback when it runs out.
+  // A request that times out may still arrive; the fallback email then gives a second copy, never none.
+  var W3F_URL = 'https://api.web3forms.com/submit', SEND_TIMEOUT = 15000, FROM_NAME = 'Website quote form';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var f = { name: $('q-name'), phone: $('q-phone'), email: $('q-email'), address: $('q-address'), service: $('q-service'), message: $('q-message') };
+  var radios = form.querySelectorAll('input[name="type"]'), soonR = form.querySelectorAll('input[name="soon"]'), wayR = form.querySelectorAll('input[name="way"]');
+  var typeBox = form.querySelector('.seg-f');
+  var hp = $('q-website'), bot = $('q-botcheck'), status = $('q-status'), hint = $('q-hint');
+  var keyEl = form.querySelector('input[name="access_key"]'), KEY = keyEl ? keyEl.value : '';
+  var submit = form.querySelector('.qf-submit'), submitText = submit.firstChild.textContent;
+  var tried = false, sending = false;
+
+  /* ---------- property type from ?type=residential|commercial, service from ?service=<slug> ---------- */
+  try {
+    var qs = new URLSearchParams(location.search);
+    var t = (qs.get('type') || '').toLowerCase();
+    for (var i = 0; i < radios.length; i++) if (radios[i].value.toLowerCase() === t) radios[i].checked = true;
+    var sv = (qs.get('service') || '').toLowerCase();
+    if (sv) for (var j = 0; j < f.service.options.length; j++) if (f.service.options[j].getAttribute('data-slug') === sv) f.service.selectedIndex = j;
+  } catch (e) { /* old browser: no preselect */ }
+
+  /* ---------- the chosen service's "For a faster quote, send us" list, above the message box ---------- */
+  // Its height eases open or shut (.qf-hint transition in site.css), so the message box glides instead of jumping;
+  // under reduced motion there is no transition and the list just appears. Only content below the service menu moves.
+  var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null, hintTimer = 0;
+  function hintEnd() { clearTimeout(hintTimer); hint.style.height = ''; }
+  function syncHint(animate) {
+    var o = f.service.options[f.service.selectedIndex], slug = (o && o.getAttribute('data-slug')) || '', kids = hint.children, from = hint.offsetHeight, changed = false;
+    for (var i = 0; i < kids.length; i++) {
+      var on = kids[i].getAttribute('data-hint') === slug;
+      if (kids[i].hidden === on) { kids[i].hidden = !on; changed = true; }
+    }
+    if (!changed) return;
+    hintEnd();
+    if (!animate || (RM && RM.matches)) return;
+    var to = hint.offsetHeight;
+    if (to === from) return;
+    hint.style.height = from + 'px';
+    hint.getBoundingClientRect();  // apply the start height before the end height, so the change is a transition
+    hint.style.height = to + 'px';
+    hintTimer = setTimeout(hintEnd, 600);  // in case transitionend does not come
+  }
+  hint.addEventListener('transitionend', function (e) { if (e.target === hint) hintEnd(); });
+  f.service.addEventListener('change', function () { syncHint(true); });
+  syncHint(false);
+
+  /* ---------- validation ---------- */
+  var EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+  function checked(list) { for (var i = 0; i < list.length; i++) if (list[i].checked) return list[i].value; return ''; }
+  function typeValue() { return checked(radios); }
+  var RULES = [
+    ['name', function () { return f.name.value.trim() ? '' : 'Please enter your name.'; }],
+    ['phone', function () {
+      // an extension is allowed at the end: "ext 5", "ext. 5", "x5" or "#5"
+      var v = f.phone.value.trim(), m = v.match(/^(.*?)\s*(?:ext\.?|x|#)\s*\d{1,6}$/i), n = m ? m[1] : v, d = n.replace(/\D/g, '').length;
+      return !v || (d >= 7 && d <= 15 && /^[\d\s()+.\-]+$/.test(n)) ? '' : 'Please enter a valid phone number, or leave it blank.';
+    }],
+    ['email', function () {
+      var v = f.email.value.trim();
+      return !v || EMAIL_RE.test(v) ? '' : 'Please enter a valid email address, e.g. name@example.com.';
+    }],
+    // owner (r23): a phone number or an email address, either one (each still checked above when it is filled in)
+    ['contact', function () { return f.phone.value.trim() || f.email.value.trim() ? '' : 'Please enter a phone number or an email address.'; }],
+    ['address', function () { return f.address.value.trim() ? '' : 'Please enter the property address or city.'; }],
+    ['type', function () { return typeValue() ? '' : 'Please choose Residential or Commercial.'; }]
+  ];
+  function shown(key) { return !$('q-' + key + '-err').hidden; }
+  function setError(key, msg) {
+    var err = $('q-' + key + '-err');
+    err.textContent = msg; err.hidden = !msg;
+    if (key === 'type') { typeBox.classList.toggle('is-bad', !!msg); for (var i = 0; i < radios.length; i++) setInvalid(radios[i], msg); }
+    else if (key === 'phone' || key === 'email' || key === 'contact') {  // the one message for both fields marks both
+      setInvalid(f.phone, shown('phone') || shown('contact')); setInvalid(f.email, shown('email') || shown('contact'));
+    }
+    else setInvalid(f[key], msg);
+  }
+  function setInvalid(el, msg) { if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); }
+  function check(key) { for (var i = 0; i < RULES.length; i++) if (RULES[i][0] === key) { var m = RULES[i][1](); setError(key, m); return m; } return ''; }
+  function validate() {
+    var first = null;
+    for (var i = 0; i < RULES.length; i++) {
+      var key = RULES[i][0];
+      if (check(key) && !first) first = key === 'type' ? (form.querySelector('input[name="type"]:checked') || radios[0]) : key === 'contact' ? f.phone : f[key];
+    }
+    return first;
+  }
+  // after the first submit, errors clear (or update) as the visitor types
+  ['name', 'phone', 'email', 'address'].forEach(function (k) {
+    var keys = k === 'phone' || k === 'email' ? [k, 'contact'] : [k];
+    function upd() { if (tried) for (var i = 0; i < keys.length; i++) check(keys[i]); }
+    f[k].addEventListener('input', upd);
+    f[k].addEventListener('blur', upd);
+  });
+  for (var r = 0; r < radios.length; r++) radios[r].addEventListener('change', function () { if (tried) check('type'); });
+
+  function collect() {
+    return {
+      name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), address: f.address.value.trim(),
+      type: typeValue(), service: f.service.value, soon: checked(soonR), way: checked(wayR),
+      message: f.message.value.trim().replace(/\r?\n/g, '\r\n')
+    };
+  }
+
+  /* ---------- the subject, for sorting the requests in the inbox (both modes) ---------- */
+  // "Quote request: Roofing, Mississauga, As soon as possible": the service, the place (the part of the address after
+  // its last comma, or the whole address when it has none; at most 40 characters) and how soon; empty parts are left out.
+  // A last part that is only the province, a postal code or the country ("..., Toronto, ON M5V 2T6", "..., Canada") names
+  // no place to sort by, so the part before it is used (the whole field still, when nothing else is left).
+  var REGION = /^(?:(?:on|ont\.?|ontario)(?:\s+[a-z]\d[a-z]\s?\d[a-z]\d)?|[a-z]\d[a-z]\s?\d[a-z]\d|canada)$/i;
+  function clip(s, n) {  // at most n characters (whole characters only), no trailing space
+    var ch = Array.from ? Array.from(s) : s.split('');
+    return ch.length > n ? ch.slice(0, n).join('').replace(/\s+$/, '') : s;
+  }
+  function place(a) {
+    var parts = a.split(','), p = '', last = '';
+    for (var i = parts.length - 1; i >= 0 && !p; i--) {
+      var s = parts[i].trim();  // a trailing comma leaves an empty last part
+      if (s && !last) last = s;
+      if (s && !REGION.test(s)) p = s;
+    }
+    return clip(p || last, 40);
+  }
+  function subject(d) {
+    var parts = [d.service, place(d.address), d.soon].filter(function (x) { return x; });
+    return 'Quote request' + (parts.length ? ': ' + parts.join(', ') : '');
+  }
+
+  /* ---------- the email hand-off ---------- */
+  function mailtoHref(d) {
+    var body = ['Hello,', '', 'Name: ' + d.name, 'Phone: ' + d.phone, 'Email: ' + d.email, 'Best way to reach you: ' + d.way, 'Address or city: ' + d.address,
+      'Property type: ' + d.type, 'Service: ' + d.service, 'How soon: ' + d.soon, '', 'What needs to be done:', d.message, '', 'Photos attached: yes / no', ''].join('\r\n');
+    return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject(d)) + '&body=' + encodeURIComponent(body);
+  }
+  // the link for these details; a message too long for the link is cut (whole characters only) and marked
+  function build(d) {
+    var href = mailtoHref(d);
+    if (href.length <= MAX_HREF) return { href: href, cut: false };
+    var chars = Array.from ? Array.from(d.message) : d.message.split(''), lo = 0, hi = chars.length, mid;
+    var withMsg = function (n) { var c = {}; for (var k in d) c[k] = d[k]; c.message = chars.slice(0, n).join('').replace(/\s+$/, '') + (n ? '\r\n' : '') + MSG.cutNote; return c; };
+    while (lo < hi) { mid = (lo + hi + 1) >> 1; if (mailtoHref(withMsg(mid)).length <= MAX_HREF) lo = mid; else hi = mid - 1; }
+    return { href: mailtoHref(withMsg(lo)), cut: true };
+  }
+  function copyText(t, done) {
+    function legacy() {
+      var ta = el('textarea'), ok = false; ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta); done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { done(true); }, legacy);
+    else legacy();
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function link(href, text) { var a = el('a', '', text); a.href = href; return a; }
+  function showStatus(kind, nodes) {
+    status.textContent = '';
+    status.className = 'qf-status is-' + kind;
+    for (var i = 0; i < nodes.length; i++) status.appendChild(nodes[i]);
+    status.focus();
+  }
+  var MAIL_SVG_I = '<svg class="i-mail" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>';
+  // the email panel: the bold lead (its second form when the message had to be cut), the button that opens the email
+  // (built from the current details at every change, so an edit after "Continue to email" is never lost), a note with
+  // a copy button when the message had to be cut, then the address and phone number for when no email app opens
+  var ready = null, opened = { at: -Infinity, href: '' };  // opened: the last email opened by a submit (when, which link)
+  function now() { return window.performance && performance.now ? performance.now() : new Date().getTime(); }
+  function clearStatus() { ready = null; status.textContent = ''; status.className = 'qf-status'; }
+  function refresh() {
+    if (!ready) return;
+    var r = build(collect()), lead = ready.leads[r.cut ? 1 : 0];
+    ready.btn.href = r.href; ready.cut.hidden = !r.cut;
+    if (ready.lead.textContent !== lead) ready.lead.textContent = lead;  // only on a change, so the live region does not repeat it at every key
+  }
+  // leads: [the lead, the lead when the message had to be cut]
+  function showFallback(leads, reach, kind) {
+    var p = el('p', 'qf-lead'), b = el('b'); p.appendChild(b);
+    var btn = el('a', 'btn btn-mail qf-mailto');
+    btn.innerHTML = MAIL_SVG_I;
+    btn.appendChild(el('span', '', MSG.mailBtn));
+    btn.addEventListener('click', function (ev) {
+      var bad = validate();
+      if (bad) { ev.preventDefault(); clearStatus(); bad.focus(); return; }
+      refresh();
+    });
+    var cut = el('div', 'qf-cut'); cut.appendChild(el('p', '', MSG.long));
+    var cb = el('button', 'btn btn-line qf-copy'); cb.type = 'button'; cb.appendChild(el('span', '', MSG.copyBtn));
+    cb.addEventListener('click', function () {
+      copyText(f.message.value, function (ok) { cb.firstChild.textContent = ok ? MSG.copied : MSG.copyFail; });
+    });
+    cut.appendChild(cb);
+    var q = el('p', 'qf-reach'); q.appendChild(document.createTextNode(reach[0]));
+    var ml = link('mailto:' + EMAIL, ''); ml.className = 'mail-link'; ml.innerHTML = MAIL_SVG_I; ml.appendChild(el('span', '', EMAIL)); q.appendChild(ml); q.appendChild(document.createTextNode(reach[1]));
+    var tl = link(TEL, PHONE); tl.className = 'nw'; q.appendChild(tl); q.appendChild(document.createTextNode(reach[2]));
+    ready = { btn: btn, cut: cut, lead: b, leads: leads };
+    refresh();  // the lead, the link and the cut note are filled in before the panel is shown and announced
+    showStatus(kind, [p, btn, cut, q]);
+  }
+  form.addEventListener('input', refresh);
+  form.addEventListener('change', refresh);
+  // the panel, then (owner, r17) the email opened straight away; the panel stays as the backup. This clicks the panel's
+  // own link, so the email app gets exactly the link the button carries, and browsers, phones and in-app browsers treat
+  // it as a tap on an ordinary email link. On submit it runs inside the visitor's click or Enter, because browsers let a
+  // page open another app only during the visitor's own action. The same email is not opened twice within OPEN_GAP
+  // (a double-click); changed details, a later submit and the panel button itself always open it.
+  function handOff(leads, reach, kind) {
+    showFallback(leads, reach, kind);
+    var href = ready.btn.getAttribute('href'), t = now();
+    if (href !== opened.href || t - opened.at > OPEN_GAP) { opened = { at: t, href: href }; ready.btn.click(); }
+  }
+
+  /* ---------- key set: send through Web3Forms ---------- */
+  // the request: the key, the subject, the sender name shown in the inbox, the visitor's details (empty ones left out)
+  // and, when an email address is given, replyto, so a reply goes to the visitor
+  function payload(d) {
+    var p = { access_key: KEY, subject: subject(d), from_name: FROM_NAME };
+    var map = [['name', d.name], ['phone', d.phone], ['email', d.email], ['address', d.address], ['type', d.type], ['service', d.service],
+      ['how_soon', d.soon], ['best_way', d.way], ['message', d.message.replace(/\r\n/g, '\n')]];
+    for (var i = 0; i < map.length; i++) if (map[i][1]) p[map[i][0]] = map[i][1];
+    if (d.email) p.replyto = d.email;
+    return p;
+  }
+  function busy(on) {
+    sending = on;
+    submit.disabled = on;  // a second click or Enter while sending does nothing (the submit handler checks `sending` too)
+    submit.firstChild.textContent = on ? MSG.sending : submitText;
+    if (on) form.setAttribute('aria-busy', 'true'); else form.removeAttribute('aria-busy');
+  }
+  function send(d) {
+    var done = false, ctrl = window.AbortController ? new AbortController() : null, timer;
+    function finish(ok) {
+      if (done) return;  // one outcome per request: a late answer after the time-out changes nothing
+      done = true; clearTimeout(timer); busy(false);
+      if (ok) showDone(d);
+      else handOff(MSG.notSent, MSG.readyReach, 'warn');
+    }
+    busy(true); clearStatus();
+    timer = setTimeout(function () { if (ctrl) ctrl.abort(); finish(false); }, SEND_TIMEOUT);
+    try {
+      fetch(W3F_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload(d)), signal: ctrl ? ctrl.signal : undefined })
+        .then(function (res) { return res.json().then(function (j) { return res.ok && !!j && j.success === true; }); })
+        .then(finish, function () { finish(false); });
+    } catch (e) { finish(false); }  // no fetch at all: straight to the email app, still inside the visitor's click
+  }
+  // the "Request received" panel in place of the form, from the template in quote.html; it gets the focus, as the status panel does
+  // the name and the address are shortened (to 80 characters, then less) when the link would pass MAX_HREF
+  function photosHref(d) {
+    for (var n = 80; ; n -= 10) {
+      var nm = clip(d.name, n), line = 'Photos for my quote request: ' + [nm, clip(d.address, n), d.service].filter(function (x) { return x; }).join(', ');
+      var href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Photos for my quote request: ' + nm) + '&body=' + encodeURIComponent(line + '\r\n');
+      if (href.length <= MAX_HREF || n <= 10) return href;
+    }
+  }
+  function showDone(d) {
+    var box = $('q-done'), tpl = $('q-done-t');
+    box.textContent = '';
+    box.appendChild(document.importNode(tpl.content, true));
+    var svc = box.querySelector('[data-f="service"]');
+    if (d.service) svc.querySelector('dd').textContent = d.service; else svc.parentNode.removeChild(svc);
+    box.querySelector('[data-f="address"] dd').textContent = d.address;
+    box.querySelector('.qf-photos').href = photosHref(d);
+    box.className = 'qf-status qf-done is-ok';
+    form.hidden = true;
+    box.focus();
+  }
+
+  /* ---------- submit: validate, then send (key set) or hand the details to the visitor's email app ---------- */
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (sending) return;
+    tried = true;
+    var bad = validate();
+    if (bad) { clearStatus(); bad.focus(); return; }
+    if (KEY) {
+      // a filled honeypot (ours or Web3Forms' botcheck) is a bot: nothing is sent, and it sees the usual success
+      if (hp.value || (bot && bot.checked)) { showDone(collect()); return; }
+      send(collect());
+      return;
+    }
+    if (hp.value) { showFallback([MSG.failed, MSG.failed], MSG.reach, 'warn'); return; } // filled honeypot (a bot): reported as not sent, no email opened
+    handOff([MSG.ready, MSG.readyCut], MSG.readyReach, 'next');
+  });
+
+  // set up: only now show the form (site.css hides .qform until it has class is-ready)
+  form.classList.add('is-ready');
+})();

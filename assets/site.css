@@ -1,0 +1,783 @@
+/* PRIME CONSTRUCTION GROUP — site styles. No framework. */
+/* Brand guide fonts: Cinzel (headings) + Inter (text), self-hosted latin subsets from Google Fonts (OFL). */
+@font-face{font-family:"Cinzel";src:url(fonts/cinzel.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+
+:root{
+  --charcoal:#161517; --graphite:#2A2A2D; --ink:#1F1F22; --off:#F5F3EF; --paper:#ECE7DF;
+  --gold:#B8925E; --gold-l:#DEAF6F; --gold-d:#A87641; --gold-t:#8C6234; --red:#C4333A;
+  --wa:#138A3D; --call:#1F6FE0;
+  --on-dark:#ECE8E1; --muted-d:#B9B3A8; --muted-l:#57534D;
+  --rule-d:rgba(184,146,94,.26); --rule-l:rgba(31,31,34,.14);
+  --serif:"Cinzel","Trajan Pro","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Inter","Helvetica Neue",Arial,system-ui,sans-serif;
+  --paper-accent:#7A5530;
+  --gold-edge:#6F4C2A; /* underside of the 3D gold buttons */
+  /* inlaid rule over the numbered lists: brass bright at the left, fading into the plain rule at the right */
+  --inlay-d:linear-gradient(90deg,rgba(243,212,159,.95) 0,rgba(222,175,111,.6) 16%,rgba(184,146,94,.3) 50%,rgba(184,146,94,.2) 100%);
+  --inlay-l:linear-gradient(90deg,#A87641 0,rgba(140,98,52,.5) 20%,rgba(31,31,34,.16) 55%,rgba(31,31,34,.14) 100%);
+  --wrap:1240px; --g:56px;
+}
+*,*::before,*::after{box-sizing:border-box}
+/* 1300, not 1320: FIT (tools/build.py) zooms a window narrower than 1320 px down to fit, but leaves the page unzoomed when the
+   visitor has zoomed the browser in, on a touch screen 1320 px or wider, and with JavaScript off. There a usable width of
+   1300-1319 px (a 1320 px window with a classic 15-17 px scrollbar, or a 1440 px screen at 110 %) still shows the whole page
+   without sideways scrolling: the content column (.wrap, 1240 px) is the same at any width from 1240 up, so only the outer
+   margins give up those few pixels. Under FIT's zoom the page is laid out 1320 px wide, so this value does not matter there. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;min-width:1300px}
+body{margin:0;background:var(--charcoal);color:var(--on-dark);font:400 17px/1.62 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+p{margin:0 0 1em}
+/* no single word alone on the last line of body text, where the browser supports it */
+p,li,dd,.index .t small,.index .d{text-wrap:pretty}
+/* short list items and small headings: even lines instead of one word left over */
+.svc .ticks li,.svc h3,.ksend h3,.guide h3{text-wrap:balance}
+ul,ol{margin:0;padding:0;list-style:none}
+h1,h2,h3{margin:0;font-weight:400}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--g)}
+[hidden]{display:none!important}
+.nw{white-space:nowrap}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;z-index:20;background:var(--gold);color:var(--charcoal);padding:10px 16px;font-weight:600;text-decoration:none}
+.skip:focus{top:12px}
+
+/* surfaces */
+.dark{background:var(--charcoal);color:var(--on-dark);--rule:var(--rule-d);--muted:var(--muted-d);--accent:var(--gold);--accent-strong:var(--gold-l);--focus:var(--gold-l)}
+.light{background:var(--off);color:var(--ink);--rule:var(--rule-l);--muted:var(--muted-l);--accent:var(--gold-t);--accent-strong:var(--gold-d);--focus:var(--gold-t)}
+.paper{background:var(--paper);color:var(--ink);--rule:var(--rule-l);--muted:var(--muted-l);--accent:var(--paper-accent);--accent-strong:var(--paper-accent);--focus:var(--paper-accent)}
+:focus-visible{outline:2px solid var(--focus,var(--gold-l));outline-offset:3px;border-radius:2px}
+
+/* type */
+.eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 22px;font:600 12.5px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor;flex:none}
+.eyebrow.red-mark::before{width:8px;height:8px;background:var(--gold-l);transform:rotate(45deg)}
+.h1{font:400 56.16px/1.1 var(--serif);letter-spacing:.005em;text-wrap:balance}
+.h2{font:400 46px/1.12 var(--serif);letter-spacing:.005em;text-wrap:balance}
+.h3{font:500 27px/1.2 var(--serif)}
+.h1 em,.h2 em{font-style:normal;color:var(--accent-strong)}
+.light .h1 em,.light .h2 em{color:var(--gold-t)}
+.paper .h2 em{color:var(--paper-accent)}
+/* brass lettering (owner-approved, r20). Large type only: the gold <em> words of the .h1/.h2 headings and the large serif
+   numerals (.principles, .index, .steps, services .num). On dark grounds they are shaded like the logo lettering and the
+   gold buttons: light at the cap tops, darker at the foot. The stops are in em from the top of the text box. An inline
+   <em>'s box is the font's content area (Cinzel: caps from .26em to the baseline at .98em); the numerals are blocks set
+   at line-height 1, so their caps sit .174em higher and --fx-y lifts the stops to match. The foot (#A27442) keeps 4.4:1 on
+   charcoal. The text stays real text: it selects and copies as before. Static, so it costs nothing after the first paint.
+   Each list is named only on the ground it sits on: .principles on dark, the home .index on ivory, .steps and .num on both. */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .dark .h1 em,.dark .h2 em,.dark .principles .n,.dark .steps li::before,.dark .group-side .num{
+    background-image:linear-gradient(180deg,#F8E2B4 calc(.22em + var(--fx-y,0em)),#E9C186 calc(.42em + var(--fx-y,0em)),#D2A86B calc(.62em + var(--fx-y,0em)),#B88A52 calc(.82em + var(--fx-y,0em)),#A27442 calc(1em + var(--fx-y,0em)));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .dark .h1 em::selection,.dark .h2 em::selection,.dark .principles .n::selection,.dark .group-side .num::selection{-webkit-text-fill-color:currentColor}
+}
+.principles .n,.index .n,.steps li::before,.group-side .num{--fx-y:-.174em}
+/* on ivory the same numerals are a darker bronze (6:1) with a fine white lower edge, as if pressed into the paper. A flat
+   colour with a text-shadow, not a gradient: a text-shadow paints over a background-clip:text fill, and the drop-shadow
+   filter a gradient would need on each numeral costs measurably more raster time on phones, for a shading hardly
+   visible at these sizes */
+.light .index .n,.light .steps li::before,.light .group-side .num{color:#7A5530;text-shadow:0 1px 0 rgba(255,255,255,.9)}
+/* Windows high contrast: plain system-coloured text and rules, never a fill that could vanish */
+@media (forced-colors:active){
+  .dark .h1 em,.dark .h2 em,.dark .principles .n,.dark .steps li::before,.dark .group-side .num{background:none;-webkit-text-fill-color:currentColor}
+  html .light .index,html .dark .principles,html .dark .steps,html .light .steps{border-image:none;box-shadow:none}
+}
+.lede{font-size:19.44px;line-height:1.6;color:var(--muted);max-width:40em}
+.muted{color:var(--muted)}
+.small{font-size:14.5px}
+
+/* header (r12): four links + two buttons; nav right edge = content edge 1224 in the 1320 layout */
+.site-head{position:relative;z-index:5;border-bottom:1px solid var(--rule-d)}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:124px}
+.brand{display:block;flex:none;width:196px;line-height:0;padding:3px;border:1px solid rgba(184,146,94,.38)}
+.brand img{width:100%;height:auto}
+.nav{display:flex;align-items:center;gap:30px}
+.nav a{white-space:nowrap;font:500 14px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--on-dark);padding:10px 0;border-bottom:1px solid transparent}
+/* hover: gold text and a faint underline; the solid gold underline marks only the current page */
+.nav a:hover{color:var(--gold-l);border-bottom-color:rgba(184,146,94,.42)}
+.nav a[aria-current=page]{color:var(--gold-l);border-bottom-color:var(--gold)}
+/* right side: two separate buttons, glass "Email us" and the 3D gold "Get a free quote" (nav size) */
+.nav-acts{display:flex;align-items:center;gap:12px;margin-left:14px}
+.nav a.nav-mail,.nav a.nav-quote{padding:13px 14px;border-radius:3px;letter-spacing:.09em}
+.nav .nav-mail{color:var(--on-dark)}
+.nav .nav-mail:hover{color:#fff}
+.nav a.nav-quote{position:relative;display:inline-block;font-weight:600;color:var(--charcoal);border:1px solid rgba(111,76,42,.55)}
+/* both header buttons: same height whatever their content (the envelope is taller than the label) */
+.nav a.nav-mail,.nav a.nav-quote{display:inline-flex;align-items:center;height:43px;padding-top:0;padding-bottom:0;box-sizing:border-box}
+.nav a.nav-quote:hover,.nav a.nav-quote[aria-current=page]{color:var(--charcoal);border-color:rgba(111,76,42,.55)}
+/* on quote.html the button marks the current page: pressed in (no text underline inside the gold button) */
+.nav a.nav-quote[aria-current=page]{transform:none;
+  box-shadow:inset 0 2px 4px rgba(111,76,42,.45),inset 0 -1px 0 rgba(255,240,214,.35),0 1px 0 var(--gold-edge),0 3px 8px -5px rgba(0,0,0,.7)}
+
+/* buttons
+   primary (.btn-mail): a 3D bar. Light top edge, a solid underside (the 0 4px 0 shadow) for physical depth, a soft drop shadow.
+   secondary (.btn-line, nav "Email us"): frosted glass. Text links, key rows and the services index stay flat. */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:14px;font:600 14px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;padding:19px 28px;border-radius:3px;border:1px solid transparent}
+.btn svg{width:20px;height:20px;flex:none}
+.btn-mail{isolation:isolate;color:var(--charcoal);border-color:rgba(111,76,42,.55);
+  background:linear-gradient(180deg,var(--gold-l) 0%,#CDA266 38%,var(--gold) 72%,var(--gold-d) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,240,214,.75),inset 0 -2px 3px rgba(111,76,42,.28),0 4px 0 var(--gold-edge),0 12px 22px -8px rgba(0,0,0,.7)}
+.btn-mail:hover{background:linear-gradient(180deg,#E9BF83 0%,#D6AB6E 38%,#C29A63 72%,#AE7C46 100%);
+  box-shadow:inset 0 1px 0 rgba(255,244,224,.85),inset 0 -2px 3px rgba(111,76,42,.28),0 6px 0 var(--gold-edge),0 18px 28px -8px rgba(0,0,0,.75)}
+.btn-mail:active{box-shadow:inset 0 1px 0 rgba(255,240,214,.6),inset 0 -1px 2px rgba(111,76,42,.3),0 1px 0 var(--gold-edge),0 4px 10px -4px rgba(0,0,0,.7)}
+/* the sheen is a wide gradient moved by background-position, so the bar needs no overflow clipping */
+.btn-mail::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,rgba(255,250,240,0) 42%,rgba(255,250,240,.5) 50%,rgba(255,250,240,0) 58%) 100% 0/300% 100% no-repeat}
+/* on light and paper surfaces the primary bar is charcoal with gold text */
+.light .btn-mail,.paper .btn-mail{color:var(--gold-l);border-color:rgba(0,0,0,.6);
+  background:linear-gradient(180deg,#3B393E 0%,#29282B 45%,#1E1D20 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.35),0 4px 0 #0B0A0C,0 12px 20px -10px rgba(22,21,23,.55)}
+.light .btn-mail:hover,.paper .btn-mail:hover{color:#F3D7AE;background:linear-gradient(180deg,#46434A 0%,#302E33 45%,#222124 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -2px 3px rgba(0,0,0,.35),0 6px 0 #0B0A0C,0 18px 26px -10px rgba(22,21,23,.6)}
+.light .btn-mail:active,.paper .btn-mail:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 2px rgba(0,0,0,.35),0 1px 0 #0B0A0C,0 4px 8px -4px rgba(22,21,23,.5)}
+.light .btn-mail::after,.paper .btn-mail::after{background-image:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.12) 50%,rgba(255,255,255,0) 58%)}
+.btn-mail:focus-visible{outline:2px solid var(--focus,var(--gold-l));outline-offset:5px}
+.btn-xl{font-size:15.5px;padding:24px 38px;gap:16px}
+.btn-xl svg{width:22px;height:22px}
+/* frosted glass */
+.btn-line,.nav .nav-mail{background-color:rgba(255,255,255,.045);background-image:linear-gradient(135deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.04) 34%,rgba(255,255,255,0) 52%,rgba(255,255,255,0) 78%,rgba(255,255,255,.05) 100%);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);
+  border:1px solid rgba(222,175,111,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.25),0 8px 20px -10px rgba(0,0,0,.7)}
+.btn-line:hover,.nav .nav-mail:hover{background-color:rgba(255,255,255,.09);border-color:var(--gold-l);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.25),0 10px 24px -10px rgba(0,0,0,.75)}
+.btn-line{color:inherit}
+.btn-line:active,.nav .nav-mail:active{background-color:rgba(0,0,0,.12);box-shadow:inset 0 1px 2px rgba(0,0,0,.35),0 3px 8px -6px rgba(0,0,0,.7)}
+.light .btn-line,.paper .btn-line{background-color:rgba(22,21,23,.045);background-image:linear-gradient(135deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,.3) 34%,rgba(255,255,255,0) 54%,rgba(255,255,255,0) 80%,rgba(255,255,255,.35) 100%);border-color:rgba(140,98,52,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(22,21,23,.06),0 8px 18px -12px rgba(22,21,23,.45)}
+.light .btn-line:hover,.paper .btn-line:hover{background-color:rgba(22,21,23,.07);border-color:var(--gold-t);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(22,21,23,.08),0 10px 22px -12px rgba(22,21,23,.5)}
+.light .btn-line:active,.paper .btn-line:active{background-color:rgba(22,21,23,.1);box-shadow:inset 0 1px 2px rgba(22,21,23,.2),0 3px 8px -6px rgba(22,21,23,.4)}
+@media (prefers-reduced-motion:no-preference){
+  .btn-mail{transition:transform .22s cubic-bezier(.2,.7,.3,1),box-shadow .22s cubic-bezier(.2,.7,.3,1),background-color .2s,color .2s}
+  .btn-mail:hover{transform:translateY(-2px)}
+  /* while lifted, a transparent copy of the box 2px lower keeps the original spot hovered, so a cursor on the bottom edge does not make the bar bob */
+  .btn-mail:hover::before{content:"";position:absolute;top:-1px;right:-1px;bottom:-1px;left:-1px;border-radius:inherit;transform:translateY(2px)}
+  .btn-mail:hover::after{animation:btn-sheen .9s cubic-bezier(.3,.6,.4,1) .05s 1 both}
+  .btn-mail:active{transform:translateY(3px);transition-duration:.06s}
+  .btn-line,.nav .nav-mail{transition:background-color .2s,border-color .2s,box-shadow .2s,color .2s,transform .12s}
+  .btn-line:active,.nav .nav-mail:active{transform:translateY(1px)}
+}
+@keyframes btn-sheen{from{background-position:100% 0}to{background-position:0 0}}
+/* primary "Get a free quote" with a separate, secondary glass email button beside it */
+.cta-pair{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+.btn-line.btn-xl{padding-left:30px;padding-right:30px}
+.dark .btn-line svg{color:var(--gold-l)}
+.cta-note{margin:14px 0 0;font-size:14.5px;color:var(--muted)}
+.cta-note a{color:var(--gold-l);text-underline-offset:3px}
+/* cross-links under a hero's buttons (Residential <-> Commercial, Services -> both) */
+.xlinks{margin:0;font-size:15.5px;color:var(--muted)}
+.xlinks a{display:inline-flex;align-items:center;gap:10px;vertical-align:bottom;color:var(--gold-l);text-underline-offset:3px;font-weight:500;white-space:nowrap}
+.xlinks a + a{margin-left:32px}
+.xlinks svg{width:16px;height:16px;flex:none}
+@media (prefers-reduced-motion:no-preference){.xlinks svg{transition:transform .2s}.xlinks a:hover svg{transform:translateX(3px)}}
+.lede a{color:var(--accent-strong);text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:rgba(222,175,111,.5)}
+.lede a:hover{text-decoration-color:currentColor}
+
+/* phone line */
+.phone{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:0}
+.phone .pl{display:inline-flex;align-items:center;gap:12px;flex-wrap:nowrap;white-space:nowrap}
+/* glossy orbs: the brand colour stays the body colour; a soft top-left highlight and a darker underside give the 3D */
+.phone .ic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;flex:none;color:#fff;
+  box-shadow:inset 0 -3px 5px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.35),0 5px 12px -3px rgba(0,0,0,.6)}
+.phone .ic svg{position:relative;width:22px;height:22px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.phone .wa{background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.42) 0,rgba(255,255,255,.12) 18%,rgba(255,255,255,0) 32%),radial-gradient(circle at 50% 120%,#0B5E29 0,rgba(11,94,41,0) 60%),var(--wa)}
+.phone .tel{display:inline-flex;align-items:center;gap:12px;text-decoration:none;font:600 19px/1 var(--sans);letter-spacing:.02em;white-space:nowrap}
+.phone .tel .ic{background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.42) 0,rgba(255,255,255,.12) 18%,rgba(255,255,255,0) 32%),radial-gradient(circle at 50% 120%,#1349A0 0,rgba(19,73,160,0) 60%),var(--call)}
+.phone .tel:hover span{text-decoration:underline;text-underline-offset:4px}
+.phone .wa:hover,.phone .tel:hover .ic{box-shadow:inset 0 -3px 5px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.4),0 9px 16px -4px rgba(0,0,0,.65)}
+@media (prefers-reduced-motion:no-preference){.phone .ic{transition:transform .22s cubic-bezier(.2,.7,.3,1),box-shadow .22s}.phone .wa:hover,.phone .tel:hover .ic{transform:translateY(-2px)}.phone .wa:hover::after{content:"";position:absolute;inset:0;border-radius:50%;transform:translateY(2px)}}
+/* 24/7 badge: beside every phone number; gold rim like the buttons, a WhatsApp-green dot that pulses only when motion is allowed */
+.h247{display:inline-flex;align-items:center;gap:8px;padding:6px 13px 6px 11px;border:1px solid var(--gold);border-radius:999px;font:600 14px/1 var(--sans);letter-spacing:.06em;color:var(--gold-l);white-space:nowrap;background:linear-gradient(180deg,rgba(222,175,111,.14),rgba(222,175,111,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 18px -6px rgba(222,175,111,.55)}
+.lb247{display:inline-flex;align-items:center;gap:14px;white-space:nowrap}
+.h247 i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--wa);flex:none}
+@media (prefers-reduced-motion:no-preference){.h247 i::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--wa);opacity:0;animation:h247 2.4s ease-out infinite}@keyframes h247{0%{transform:scale(.5);opacity:.8}70%,100%{transform:scale(1.4);opacity:0}}}
+.phone .lbl{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* hero */
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(184,146,94,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(184,146,94,.06) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 60% 70% at 78% 45%,#000,transparent 75%);mask-image:radial-gradient(ellipse 60% 70% at 78% 45%,#000,transparent 75%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.9fr);gap:57.6px;align-items:center;padding-top:56px;padding-bottom:84px}
+/* 48px: "Fences, decks, windows," fits the 616px column on one line, so the headline breaks into four even lines */
+.hero .h1{margin-bottom:24px;font-size:48px;text-wrap:wrap}
+.hero .lede{margin-bottom:30px;max-width:36em}
+.hero-cta{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.trust{display:flex;flex-wrap:wrap;gap:6px 22px;margin:30px 0 0;padding-top:20px;border-top:1px solid var(--rule);font:500 12.5px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.trust li{display:flex;align-items:center;gap:10px}
+.trust li+li::before{content:"";width:4px;height:4px;background:var(--gold);transform:rotate(45deg)}
+
+/* elevation drawing */
+.drawing{margin:0}
+.elev{width:100%;height:auto;overflow:visible}
+.elev .l1 path,.elev .l1 rect,.elev .l1 circle{fill:none;stroke:var(--gold);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.elev .l1 .l2{stroke-width:1.1;stroke:var(--gold)}
+.elev .l1 .l3{stroke-width:.8;stroke:rgba(184,146,94,.55)}
+.elev .l1 .dash{stroke-dasharray:4 4;stroke:var(--gold-l);stroke-width:1}
+.elev .l1 .fillbg{fill:var(--charcoal)}
+.elev .l1 .dot{fill:var(--gold);stroke:none}
+.elev .dim path{fill:none;stroke:var(--gold-l);stroke-width:1}
+.elev .mk circle{fill:var(--charcoal);stroke:var(--gold-l);stroke-width:1.4;r:16px}
+.elev .mk text{fill:var(--gold-l);font:600 18px var(--sans)}
+.key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin-top:22px;border-top:1px solid var(--rule)}
+.key a{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--rule);text-decoration:none;font-size:15px;color:var(--on-dark)}
+.key a:hover,.key a.is-on{color:var(--gold-l)}
+.key a.is-on b{color:var(--gold-l)}
+.key b{font:600 12px/1 var(--sans);color:var(--gold);min-width:16px}
+/* home switch: both keys keep the height of the 4-row house key, so switching models never moves the layout */
+.d3-switch~.key{min-height:calc(4*(22px + 15px*1.62 + 1px) + 1px);align-content:start}
+/* safety net if assets/draw3d.css or draw3d.js does not load: show only the SVG drawing and its key */
+.d3:not(.d3-on) .d3-pins,.d3:not(.d3-on) .d3-switch{display:none}
+.key-cap{margin:18px 0 0;font:500 11.5px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+
+/* sections */
+.sec{padding:128px 0}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:end;margin-bottom:64px}
+.sec-head .lede{margin:0}
+
+/* about / stack */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:86.4px}
+.about .h2{max-width:11em}
+.stack{border-top:1px solid var(--rule)}
+.stack li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--rule)}
+.stack h3{font:600 12.5px/1.6 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.stack p{margin:0}
+
+/* trade index */
+.index{border-top:1px solid var(--rule)}
+/* the rule over the list is an inlaid brass strip (see --inlay-l), with a white line under it on ivory */
+.light .index{border-image:var(--inlay-l) 1;box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+/* the title column is wide enough for the longest group name and the owner's longest tagline on one line each */
+.index a{display:grid;grid-template-columns:72px 44px minmax(0,1.13fr) minmax(0,1fr) 28px;gap:24px;align-items:center;padding:30px 0;border-bottom:1px solid var(--rule);text-decoration:none}
+.index .n{font:400 36px/1 var(--serif);color:var(--gold)}
+.index .ico{width:40px;height:40px;color:var(--gold)}
+.index .t{font:400 27.36px/1.18 var(--serif);text-wrap:balance}
+.index .t small{display:block;margin-top:8px;font:400 15px/1.45 var(--sans);color:var(--muted);text-wrap:balance}
+.index .d{font-size:15.5px;color:var(--muted)}
+.index .arr{width:24px;height:24px;color:var(--gold)}
+.index a:hover .t{color:var(--gold-l)}
+/* (the numeral's ivory colour is set with the brass lettering, under "type") */
+.light .index .ico,.light .index .arr{color:var(--gold-t)}
+.light .index a:hover .t{color:var(--gold-t)}
+@media (prefers-reduced-motion:no-preference){.index .arr{transition:transform .25s ease}.index a:hover .arr{transform:translateX(6px)}.nav a:not(.nav-mail):not(.nav-quote),.key a{transition:background-color .2s,color .2s,border-color .2s}}
+
+/* principles */
+/* four equal columns: the gap is split by the divider (28px each side), so every text box has the same width */
+.principles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:0 56px;border-top:1px solid var(--rule)}
+/* the rule over the columns is an inlaid brass strip (see --inlay-d), set into a dark groove */
+.dark .principles{border-image:var(--inlay-d) 1;box-shadow:0 -1px 0 rgba(0,0,0,.5)}
+/* the four columns share three rows (number, heading, text), so a two-line heading keeps every text level with its neighbours */
+.principles li{position:relative;padding:32px 0 8px;display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:start}
+.principles li:not(:last-child)::after{content:"";position:absolute;top:0;bottom:0;right:-28px;width:1px;background:var(--rule)}
+.principles .n{display:block;font:400 40px/1 var(--serif);color:var(--accent);margin-bottom:26px}
+.principles h3{font:600 17px/1.35 var(--sans);margin-bottom:10px}
+.principles p{color:var(--muted);font-size:15.5px}
+
+/* split panels */
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.panel{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:52px;background:var(--graphite);border:1px solid var(--rule-d)}
+.light .panel{background:#fff;border-color:var(--rule-l)}
+.panel .h3{margin-bottom:16px}
+.panel p{color:var(--muted)}
+.panel .more{display:inline-flex;align-items:center;gap:10px;margin-top:auto;font:600 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--accent);padding:8px 0;border-bottom:1px solid currentColor}
+.panel .more svg{width:16px;height:16px}
+.panel .more:hover{color:var(--ink)}
+.dark .panel .more:hover{color:var(--gold-l)}
+@media (prefers-reduced-motion:no-preference){.panel .more{transition:color .2s}.panel .more svg{transition:transform .25s ease}.panel .more:hover svg{transform:translateX(4px)}}
+
+/* area */
+.area-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:86.4px;align-items:center}
+.area{width:100%;height:auto}
+.area .water path{fill:rgba(184,146,94,.07);stroke:rgba(184,146,94,.35);stroke-width:.8}
+.area .rings circle{fill:none;stroke:rgba(184,146,94,.4);stroke-width:.8;stroke-dasharray:3 5}
+.area .rings .outer{stroke:var(--gold);stroke-width:1.3;stroke-dasharray:none}
+.area text{paint-order:stroke;stroke:var(--charcoal);stroke-width:4px;stroke-linejoin:round}
+.area .rlab text{fill:var(--gold);font:600 12px var(--sans);letter-spacing:.06em}
+.area .rlab .o{fill:var(--gold-l)}
+.area .pts circle{fill:var(--gold-l)}
+.area .clab text{fill:var(--on-dark);font:500 12.5px var(--sans)}
+.area .home circle{fill:var(--gold-l)}
+.area .home .halo{fill:none;stroke:var(--gold-l);stroke-width:1}
+.area .home text{fill:#fff;font:600 15px var(--sans);letter-spacing:.03em}
+/* The 200 km radius grows out of Toronto (tools/map.js, inlined after each map, runs the animations). Until the sweep
+   starts only Toronto shows: <html> has class js before first paint (FIT script) and the map keeps class sw until the
+   script removes it, at the start of the sweep or at once when it cannot run. Screen only and only when motion is
+   allowed, so print, reduced motion and pages without JavaScript show the complete map at once. The gold ring is two
+   gold discs under a disc in the map's background colour (both map boxes are --charcoal), each clipped to the radius. */
+@media screen and (prefers-reduced-motion:no-preference){
+  .js .area.sw .water,.js .area.sw .rings circle,.js .area.sw .pts circle,.js .area.sw .rlab text,.js .area.sw .clab text{opacity:0}
+}
+.area .sw-front,.area .sw-glow{fill:var(--gold-l);pointer-events:none}
+.area .sw-glow{fill-opacity:.18}
+.area .sw-cover{fill:var(--charcoal);pointer-events:none}
+/* home page: the region rows and the map answer each other (tools/map.js, mouse or pen). The map gets class rg (each
+   town dot's stroke-width attribute, set by the script, becomes a transparent pointer area round it), rg-hl while a
+   region is lit, and rg-on on that region's dots, names and row. The row's marker sits in the gap left of the row,
+   absolutely placed, so no text moves. */
+.area .pts circle{transform-box:fill-box;transform-origin:50% 50%}
+.area.rg .pts circle{stroke:transparent}
+.area.rg-hl .pts circle{fill-opacity:.3}
+.area.rg-hl .pts circle.rg-on{fill:#F7D9A8;fill-opacity:1;transform:scale(1.5)}
+.area.rg-hl .clab text{fill-opacity:.42}
+.area.rg-hl .clab text.rg-on{fill:#fff;fill-opacity:1}
+@media (prefers-reduced-motion:no-preference){.area .pts circle{transition:fill .2s,fill-opacity .2s,transform .2s}.area .clab text{transition:fill .2s,fill-opacity .2s}}
+.area-cap{margin:14px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.regions{border-top:1px solid var(--rule)}
+.regions li{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.regions b{font-weight:600}
+.regions span{color:var(--muted);font-size:15.5px}
+.regions li[data-region]{position:relative}
+.regions li[data-region]::before{content:"";position:absolute;left:-18px;top:16px;bottom:16px;width:2px;background:var(--accent);transform:scaleY(0);transform-origin:50% 0}
+.regions li.rg-on::before{transform:none}
+.regions li.rg-on b{color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){.regions li[data-region]::before{transition:transform .2s ease}.regions li[data-region] b{transition:color .2s}}
+.regions-full{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px}
+.region{padding:28px 0 30px;border-top:1px solid var(--rule);scroll-margin-top:16px}
+.region h3{font:500 24px/1.15 var(--serif);margin-bottom:14px}
+.region h3 small{display:block;margin-top:8px;font:600 11.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.region p{margin:0;color:var(--muted);font-size:15.5px}
+.region p+p{margin-top:8px}
+/* a row of regions shares two rows (heading, cities), so a two-line region name keeps its cities level with its neighbours' */
+.regions-full .region{display:grid;grid-row:span 2;grid-template-rows:subgrid;align-content:start}
+/* a one-line region name sits at the foot of a row that holds a two-line name, so the distance lines and the gap to the cities match across the row */
+.regions-full .region h3{align-self:end}
+.region p b{color:var(--ink);font-weight:600}
+
+/* closing CTA */
+.closing{position:relative}
+.closing .frame{position:relative;border:1px solid var(--rule-d);padding:86.4px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 72px;align-items:end}
+.closing .frame::before,.closing .frame::after{content:"";position:absolute;width:22px;height:22px;border:1px solid var(--gold-l)}
+.closing .frame::before{left:-1px;top:-1px;border-right:0;border-bottom:0}
+.closing .frame::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.closing .h2{margin:0}
+.closing .lede{margin:0}
+/* the buttons run under both columns: quote + email on the left, the WhatsApp / call line on the right */
+.closing .acts{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:24px 40px;padding-top:40px;border-top:1px solid var(--rule-d)}
+.closing .cta-pair{flex:none;flex-wrap:nowrap}
+.closing .phone{flex:0 1 auto;justify-content:flex-end;align-self:center}
+
+/* page hero */
+.page-hero .wrap{padding-top:100.8px;padding-bottom:86.4px}
+.page-hero .h1{max-width:13em;margin-bottom:24px}
+.page-hero .lede{margin-bottom:0}
+.hero-split .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr);gap:72px;align-items:center}
+.hero-split .h1{max-width:none}
+.sheet{position:relative;padding-top:30px}
+.sheet::before{content:"";position:absolute;left:0;right:0;top:0;height:13px;border-left:1px solid var(--gold-l);border-right:1px solid var(--gold-l);background:linear-gradient(var(--gold-l),var(--gold-l)) 0 6px/100% 1px no-repeat}
+.sheet-h{margin:0 0 6px;font:600 12px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.sheet ol{border-top:1px solid var(--rule-d)}
+.sheet a{display:grid;grid-template-columns:44px minmax(0,1fr) 20px;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--rule-d);text-decoration:none;color:var(--on-dark);font:400 20px/1.3 var(--serif)}
+.sheet a b{font:600 13px/1 var(--sans);letter-spacing:.06em;color:var(--gold)}
+.sheet a svg{width:18px;height:18px;color:var(--gold);align-self:center}
+.sheet a:hover{color:var(--gold-l)}
+@media (prefers-reduced-motion:no-preference){.sheet a svg{transition:transform .25s ease}.sheet a:hover svg{transform:translateX(4px)}}
+
+/* service groups */
+.group{padding:112px 0;scroll-margin-top:16px}
+.group .wrap{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr);gap:86.4px;align-items:start}
+.group-side{position:sticky;top:32px}
+.group-side .num{display:flex;align-items:center;gap:16px;margin-bottom:22px;font:400 58px/1 var(--serif);color:var(--accent-strong)}
+.group-side .num svg{width:44px;height:44px;color:var(--accent)}
+.group-side .h2{margin-bottom:16px;font-size:44px;letter-spacing:0}
+.group-side .tag{font:400 19px/1.45 var(--sans);color:var(--muted);margin-bottom:30px;text-wrap:balance}
+.group-body > p{font-size:18px;margin-bottom:36px}
+.svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.svc > div{padding:26px 0 28px;border-top:1px solid var(--rule)}
+.svc.one{grid-template-columns:1fr}
+.svc > .wide{grid-column:1/-1}
+.svc h3{font:500 23px/1.2 var(--serif);margin-bottom:14px}
+/* services groups: headings in one row share a height, so the lists beside a two-line heading start level */
+.group-body .svc > div{display:grid;grid-row:span 2;grid-template-rows:subgrid;align-content:start}
+/* services groups: block headings a step smaller, so the longest ("Rooftop terraces & pavers", "Sheds, garages & carports", "Interior & exterior tiling") fit one line in a half column and no heading row is left with an empty second line */
+.group-body .svc h3{font-size:21.5px}
+/* residential: linked trade groups */
+.res h3 a{display:inline-flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.res h3 .ico{width:30px;height:30px;color:var(--accent);flex:none}
+.res h3 a > svg:last-child{width:18px;height:18px;color:var(--accent);flex:none}
+.res h3 a:hover span{color:var(--accent-strong)}
+.res p{margin:0;padding-left:44px}
+.res-snow{display:flex;align-items:center}
+.res-snow .note{margin:0}
+.res .note{padding:14px 18px}
+@media (prefers-reduced-motion:no-preference){.res h3 a > svg:last-child{transition:transform .25s ease}.res h3 a:hover > svg:last-child{transform:translateX(4px)}}
+.ticks li{position:relative;padding:5px 0 5px 22px;font-size:16px}
+.ticks li::before{content:"";position:absolute;left:0;top:15px;width:10px;height:1px;background:var(--accent)}
+.note{margin-top:18px;padding:14px 18px;border-left:2px solid var(--accent);font-size:15px;background:rgba(184,146,94,.1)}
+.dark .note{background:rgba(184,146,94,.12)}
+
+/* services: per group "ask" pair, material guide, checklist + what to send */
+.cta-pair.ask{gap:10px;flex-wrap:nowrap}
+.cta-pair.ask .btn{padding:16px 16px;gap:10px;font-size:13.5px;letter-spacing:.1em;white-space:nowrap}
+.cta-pair.ask .btn svg{width:18px;height:18px}
+.guide{margin-top:44px}
+.guide h3,.ksend h3{font:500 23px/1.2 var(--serif);margin-bottom:16px}
+.guide dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin:0;border-top:1px solid var(--rule)}
+.guide dl > div{padding:18px 0 20px;border-bottom:1px solid var(--rule)}
+.guide dt{font-weight:600;margin-bottom:6px}
+.guide dd{margin:0;font-size:15px;color:var(--muted)}
+.ksend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:44px}
+/* "For a faster quote, send us" always takes two lines; a one-line heading beside it keeps the same height, so both lists start level */
+.ksend h3{min-height:2.4em}
+.ksend > div{padding-top:26px;border-top:1px solid var(--rule)}
+.ksend .ticks li{font-size:15.5px}
+.send ol{counter-reset:sd;margin:0 0 14px}
+.send li{counter-increment:sd;position:relative;padding:5px 0 5px 34px;font-size:15.5px}
+.send li::before{content:counter(sd,decimal-leading-zero);position:absolute;left:0;top:7px;font:600 12.5px/1.6 var(--sans);letter-spacing:.06em;color:var(--accent)}
+.send .small{margin:0;font-size:14.5px}
+.light .send .mail-link,.paper .send .mail-link{color:var(--ink)}
+/* services hero: all services by name, in balanced columns (tools/build.py places each item by row and column) */
+.all-svc{padding-bottom:86.4px}
+.page-hero .wrap.all-svc{padding-top:0;display:block}
+.all-svc ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px;border-top:1px solid var(--rule-d)}
+.all-svc li a{display:block;padding:11px 0;border-bottom:1px solid var(--rule-d);text-decoration:none;font-size:15.5px;color:var(--on-dark)}
+.all-svc li a:hover{color:var(--gold-l)}
+.all-svc .sheet-h{margin-bottom:10px}
+.permit-band{padding:56px 0}
+.permit-band .note{margin:0;max-width:none;font-size:16px}
+/* privacy */
+.prose > *{max-width:46em}
+.prose .h3{margin:40px 0 12px}
+.prose .h3:first-child{margin-top:0}
+.prose p{color:var(--muted-l);font-size:17px}
+.prose .mail-link{color:var(--ink)}
+/* quote form: the privacy line under the send button */
+.qf-privacy{margin:14px 0 0;font-size:13.5px;color:var(--muted-d)}
+.qf-privacy a{color:var(--gold-l);text-underline-offset:3px}
+
+/* contact */
+.contact-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:86.4px;align-items:start}
+.steps{counter-reset:s;border-top:1px solid var(--rule)}
+/* the rule over the steps is an inlaid brass strip, as over the .principles columns and the .index list */
+.dark .steps{border-image:var(--inlay-d) 1;box-shadow:0 -1px 0 rgba(0,0,0,.5)}
+.light .steps{border-image:var(--inlay-l) 1;box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+.steps li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:22px 0;border-bottom:1px solid var(--rule)}
+.steps li::before{content:counter(s,decimal-leading-zero);font:400 28px/1 var(--serif);color:var(--accent)}
+.steps b{display:block;font-weight:600;margin-bottom:4px}
+.steps span{color:var(--muted);font-size:16px}
+.card{padding:44px;background:var(--charcoal);color:var(--on-dark);--muted:var(--muted-d);--rule:var(--rule-d);--focus:var(--gold-l);--accent:var(--gold);--accent-strong:var(--gold-l)}
+.card + .card{margin-top:20px}
+.card .h3{margin-bottom:14px}
+.card p{color:var(--muted)}
+.card .eyebrow{color:var(--accent)}
+.card-link{display:inline-flex;align-items:center;gap:10px;color:var(--gold-l);text-underline-offset:3px}
+.card-link svg{width:16px;height:16px;flex:none}
+.big-mail{display:block;margin-top:6px;font:500 40px/1.15 var(--sans);letter-spacing:-.01em;color:var(--gold-l);text-decoration:none;word-break:break-word}
+.big-mail:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+
+.contact-hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:72px;align-items:center}
+.plate{margin:0;padding:6px;border:1px solid rgba(184,146,94,.38)}
+.plate img{width:100%;height:auto}
+
+/* quote form page */
+.quote-hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:72px;align-items:start}
+.q-intro{padding-top:28px}
+.quote-hero .h1{margin-bottom:24px}
+.q-next{margin:48px 0 16px}
+.q-steps li{grid-template-columns:48px minmax(0,1fr);padding:18px 0}
+.q-steps li::before{font-size:24px;color:var(--gold)}
+.q-steps span{font-size:15.5px}
+.q-card{position:relative;padding:44px 44px 36px;border:1px solid rgba(222,175,111,.34);border-radius:4px;
+  background:linear-gradient(160deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,.025) 40%,rgba(255,255,255,.015) 100%),#1E1D20;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 30px 60px -30px rgba(0,0,0,.85)}
+.qf-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:26px}
+.qf-head .h3{font-size:25px}
+.qf-note{margin:0;font-size:13.5px;color:var(--muted-d);white-space:nowrap}
+.req{color:var(--gold-l);font-weight:600}
+.fld{margin:0 0 20px;padding:0;border:0;min-width:0}
+.fld-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 16px}
+.fld label,.fld legend{display:block;margin:0 0 8px;padding:0;font:600 13px/1.3 var(--sans);letter-spacing:.06em;color:var(--on-dark)}
+.fld input,.fld select,.fld textarea{display:block;width:100%;margin:0;padding:13px 14px;font:400 16px/1.4 var(--sans);color:var(--on-dark);
+  background:rgba(255,255,255,.055);border:1px solid rgba(222,175,111,.64);border-radius:3px;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.35);-webkit-appearance:none;appearance:none}
+.fld textarea{min-height:128px;resize:vertical}
+.fld select{padding-right:44px;cursor:pointer;
+  background:rgba(255,255,255,.055) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23DEAF6F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/18px 18px no-repeat}
+.fld select option{background:#2A2A2D;color:var(--on-dark)}
+/* nothing chosen yet: "Select a service" in the muted tone, like an empty field */
+.fld select:has(option[value=""]:checked){color:var(--muted-d)}
+.fld input:hover,.fld select:hover,.fld textarea:hover{border-color:rgba(222,175,111,.85)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid var(--gold-l);outline-offset:1px;border-color:var(--gold-l);background-color:rgba(255,255,255,.08)}
+.fld [aria-invalid=true]{border-color:#F08A8F}
+.fld [aria-invalid=true]:focus{border-color:#F08A8F;outline-color:#F08A8F}
+.err{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;font-size:14px;line-height:1.35;color:#F5A5A9}
+.err::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-top:1px;border-radius:50%;background:#F08A8F;color:var(--charcoal);font:700 11px/1 var(--sans)}
+/* property type: segmented control in the style of the home Residential / Commercial switch */
+.seg{display:flex;isolation:isolate;padding:4px;border:1px solid rgba(222,175,111,.64);border-radius:4px;background:rgba(255,255,255,.05);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.3)}
+.seg-f.is-bad .seg{border-color:#F08A8F}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.seg label{position:relative;flex:1 1 0;margin:0;padding:12px 16px;border:1px solid transparent;border-radius:2px;text-align:center;cursor:pointer;
+  font:600 12px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--on-dark)}
+.seg label:hover{color:var(--gold-l);background:rgba(255,255,255,.06)}
+.seg input:checked+label{color:var(--charcoal);background:none}
+/* the 3D gold tab slides to the chosen option, as the .d3-switch thumb does (assets/draw3d.css). It is the last label's
+   ::before, under the second option, and moves one option width left when the first one is checked (the labels share
+   the width equally, so -100% of its own width is exactly one option). It exists only once an option is checked: the
+   form starts with none, and the tab then appears where the visitor chose instead of sliding in from the other side. */
+.seg input:checked~label:last-child::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:2px;pointer-events:none;border:1px solid rgba(111,76,42,.55);
+  background:linear-gradient(180deg,var(--gold-l) 0%,#CDA266 40%,var(--gold) 74%,var(--gold-d) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,240,214,.75),inset 0 -1px 2px rgba(111,76,42,.3),0 2px 0 var(--gold-edge),0 6px 10px -4px rgba(0,0,0,.65)}
+.seg input:first-child:checked~label:last-child::before{transform:translateX(-100%)}
+/* Windows high contrast drops the gold gradient: the tab keeps a thick frame in the system highlight colour, so the choice still shows */
+@media (forced-colors:active){.seg input:checked~label:last-child::before{border:3px solid Highlight}}
+.seg input:focus-visible+label{outline:2px solid var(--gold-l);outline-offset:2px}
+.seg input:checked:focus-visible+label{outline-color:#fff}
+/* the same timing and easing as .d3-switch. The first appearance is a short fade (.15s, half the label's .3s colour change):
+   the tab is nearly solid gold by the time the word turns dark, so the word never sits half-dark on a half-faded tab */
+@media (prefers-reduced-motion:no-preference){
+  .seg label{transition:color .3s,background-color .2s}
+  .seg label:last-child::before{transition:transform .35s cubic-bezier(.3,.7,.25,1);animation:seg-in .15s ease-out}
+}
+@keyframes seg-in{from{opacity:0}}
+/* the optional three-way rows (Best way to reach you, How soon?): the same control and gold tab with three equal options,
+   in sentence case so the longest choice fits on one line. The tab is the third label's ::before, moved one or two
+   option widths left for the second or first choice. Nothing is chosen at first, so there is no tab until a choice. */
+.seg3 label{min-width:0;padding:12px 6px;white-space:nowrap;font-size:12px;letter-spacing:.02em;text-transform:none}
+.seg3 input:first-child:checked~label:last-child::before{transform:translateX(-200%)}
+.seg3 input:nth-of-type(2):checked~label:last-child::before{transform:translateX(-100%)}
+/* phone or email: one legend for the pair, "or" between the two fields, one message under both when both are empty */
+.fld-sub{margin-left:10px;font-weight:400;letter-spacing:.02em;color:var(--muted-d)}
+.fld-or .fld-row{grid-template-columns:minmax(0,1fr) auto minmax(0,1.25fr);gap:0 12px}
+.fld-in{min-width:0}
+.fld .fld-in label{font-weight:500;color:var(--muted-d)}
+.fld-or .or{align-self:start;margin-top:44px;font:600 11.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-l)}
+/* the chosen service's "For a faster quote, send us" list above the message box. Its height eases open, shut or to the
+   next list's height (assets/quote.js sets the heights), so the message box glides down instead of jumping */
+.qf-hint{overflow:hidden}
+.qf-hint-in{margin:0 0 10px;padding:11px 14px 12px;border-left:2px solid rgba(222,175,111,.55);background:rgba(255,255,255,.035);font-size:13.5px;line-height:1.4;color:var(--muted-d)}
+.qf-hint-in p{margin:0 0 5px;font-weight:600;color:var(--on-dark)}
+.qf-hint-in li{counter-increment:qh;position:relative;padding:2px 0 2px 26px}
+.qf-hint-in ol{counter-reset:qh}
+.qf-hint-in li::before{content:counter(qh,decimal-leading-zero);position:absolute;left:0;top:3px;font:600 11px/1.6 var(--sans);letter-spacing:.06em;color:var(--gold-l)}
+@media (prefers-reduced-motion:no-preference){.qf-hint{transition:height .3s cubic-bezier(.3,.7,.25,1)}}
+.hp{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+button.btn{cursor:pointer;-webkit-appearance:none;appearance:none}
+.qf-submit{width:100%;margin-top:8px}
+.qf-submit:disabled{cursor:progress;opacity:.75}
+.qf-status{margin-top:0}
+.qf-status:focus{outline:none}
+.qf-status:not(:empty){margin-top:24px;padding:18px 20px;border-left:2px solid var(--gold-l);background:rgba(184,146,94,.12);font-size:15.5px}
+.qf-status.is-ok:not(:empty){border-left-color:#5FC27E;background:rgba(95,194,126,.1)}
+.qf-status p{margin:0}
+.qf-status a:not(.btn){color:var(--gold-l);text-underline-offset:3px;white-space:nowrap}
+.qf-status .btn{margin-top:16px;padding:14px 20px;font-size:13px;gap:12px}
+.qf-status .btn svg{width:18px;height:18px}
+/* the email step: the button that opens the email is the primary (gold) one, full width; the address and phone follow it */
+.qf-status .qf-mailto{display:flex;width:100%;margin-top:18px}
+.qf-cut{margin-top:18px;font-size:14.5px}
+.qf-cut .btn{margin-top:10px}
+.qf-status .qf-reach{margin-top:18px;font-size:14.5px;color:var(--muted-d)}
+/* "Request received" (WEB3FORMS_KEY set): replaces the form; what was sent, the next steps, then the photos button */
+.qf-done:not(:empty){margin-top:0}
+.qf-sent{display:grid;gap:4px;margin:12px 0 0}
+.qf-sent div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px}
+.qf-sent dt{color:var(--muted-d);font-size:14.5px}
+.qf-sent dd{margin:0;overflow-wrap:anywhere}
+.qf-status .qf-next-h{margin:20px 0 6px;font:600 12px/1.3 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-l)}
+.qf-next li{counter-increment:qn;display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--rule-d)}
+.qf-next{counter-reset:qn;border-bottom:1px solid var(--rule-d)}
+.qf-next li::before{content:counter(qn,decimal-leading-zero);flex:none;width:22px;font:600 12px/1 var(--sans);letter-spacing:.06em;color:var(--gold-l)}
+.qf-next li.is-done::before{content:none}
+.qf-next svg{flex:none;width:22px;height:18px;color:#7FD39A}
+.qf-status .qf-photos{display:flex;width:100%;margin-top:20px}
+/* the form shows only once quote.js has set it up (class is-ready): without the script a native submit could put the
+   typed details in a URL and lose them. If the script does not run, an email/call note shows instead (after a short
+   delay, so it never flashes while the script is still loading). With JavaScript off, the noscript note covers it.
+   With JavaScript on, the unready form is invisible but keeps its space, so nothing below it jumps when the script
+   arrives; after the same 1.5 s it collapses, so a failed script leaves no empty gap above the note. */
+.qform:not(.is-ready){display:none}
+html.js .qform:not(.is-ready){display:block;visibility:hidden;animation:q-gone 0s 1.5s both}
+@keyframes q-gone{to{height:0;margin:0;padding:0;border:0;overflow:hidden}}
+.q-off{display:none}
+html.js .qform:not(.is-ready) ~ .q-off{display:block;animation:q-off 0s 1.5s both}
+/* while it waits the note takes no space either (it used to hold its own height, so the block below moved when the form arrived) */
+@keyframes q-off{from{visibility:hidden;height:0;margin:0;padding-top:0;padding-bottom:0;border-width:0;overflow:hidden}to{visibility:visible}}
+.snow-ask{margin:32px 0 0}
+.q-card .note{margin:0}
+.q-card .note a{color:var(--gold-l)}
+.qf-alt{margin-top:28px;padding-top:24px;border-top:1px solid var(--rule-d);display:flex;flex-direction:column;gap:16px}
+.qf-alt p:not(.phone){margin:0;font-size:15.5px;color:var(--muted-d)}
+.qf-alt p:not(.phone) a{color:var(--gold-l);text-underline-offset:3px}
+
+/* footer (owner-approved design): three link columns (services, service area, company) and, on the right, the brand
+   block: framed logo, one line about us, email, phone, all right-aligned. No card. Headings and the logo frame share one top line. */
+.site-foot{border-top:1px solid var(--rule-d);padding:64px 0 32px;font-size:15px}
+.foot-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr) 312px;gap:0 48px;align-items:start}
+.site-foot h2{font:600 12px/16px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 12px;padding-bottom:14px;border-bottom:1px solid var(--rule-d)}
+.site-foot ul{margin:0;padding:0;list-style:none}
+.site-foot li{margin:0}
+.site-foot li a{display:inline-block;padding:4px 0;line-height:24px}
+.site-foot a{text-decoration:none;color:var(--on-dark)}
+.site-foot a:hover{color:var(--gold-l);text-decoration:underline;text-underline-offset:3px}
+/* the calls to action in the lists: gold, with the site's arrow */
+.site-foot a.foot-cta{display:inline-flex;align-items:center;gap:9px;color:var(--gold-l)}
+.foot-cta svg{width:15px;height:15px;flex:none}
+@media (prefers-reduced-motion:no-preference){.foot-cta svg{transition:transform .2s}.foot-cta:hover svg{transform:translateX(3px)}}
+.foot-id{display:grid;justify-items:end;text-align:right}
+/* the logo in the same thin gold frame as the header logo */
+.foot-brand{display:block;width:232px;line-height:0;padding:3px;border:1px solid rgba(184,146,94,.38)}
+.foot-brand img{width:100%;height:auto}
+.site-foot a.foot-brand:hover{border-color:rgba(222,175,111,.7)}
+.foot-about{margin:20px 0 18px;color:var(--muted-d);font-size:15px;line-height:1.6;text-wrap:balance}
+.foot-mail{margin:0 0 14px}
+.foot-id .phone{justify-content:flex-end;margin:0}
+.foot-id .profiles{justify-content:flex-end;margin-top:18px}
+.foot-base{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:56px;padding-top:24px;border-top:1px solid var(--rule-d);font-size:13px;color:var(--muted-d);letter-spacing:.16em;text-transform:uppercase}
+.foot-loc{display:inline-flex;align-items:center;gap:10px;color:var(--muted-d);letter-spacing:.16em;text-transform:uppercase}
+.foot-loc::before{content:"";width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+
+/* profile links (only rendered when build.py PROFILES has entries): round outline icons, gold on dark */
+.profiles{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.profiles a{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:var(--on-dark)}
+.profiles .pf{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:50%;border:1px solid rgba(222,175,111,.5);color:var(--gold-l)}
+.profiles .pf svg{width:18px;height:18px}
+.profiles a:hover .pf,.profiles a:focus-visible .pf{border-color:var(--gold-l);background:rgba(222,175,111,.1)}
+.site-foot .profiles a:hover{text-decoration:none}
+@media (prefers-reduced-motion:no-preference){.profiles .pf{transition:border-color .2s,background-color .2s}}
+/* contact page "Find us on": the same icons with their names, two columns */
+.profiles-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+.profiles-l a{font-size:15.5px}
+.profiles-l a:hover .pf-l{color:var(--gold-l);text-decoration:underline;text-underline-offset:3px}
+
+/* about page */
+.about-card{position:relative;padding:40px 44px;border:1px solid rgba(222,175,111,.34);border-radius:4px;
+  background:linear-gradient(160deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,.025) 40%,rgba(255,255,255,.015) 100%),#1E1D20;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 30px 60px -30px rgba(0,0,0,.85)}
+.facts{margin:0 0 26px;border-top:1px solid var(--rule-d)}
+.facts > div{display:grid;grid-template-columns:116px minmax(0,1fr);gap:16px;padding:13px 0;border-bottom:1px solid var(--rule-d)}
+.facts dt{font:600 12px/1.9 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.facts dd{margin:0;font-size:16px}
+.ac-mail{margin:0 0 16px;font-size:17px}
+.ac-mail a{text-decoration:none}
+.ac-mail a:hover span{text-decoration:underline;text-underline-offset:3px}
+.ac-links{display:flex;flex-wrap:wrap;gap:10px 28px;margin:26px 0 0;padding-top:20px;border-top:1px solid var(--rule-d);font-size:15px}
+.about-prose p{font-size:18px}
+.about-prose p:last-child{margin-bottom:0}
+.svc-groups{border-top:1px solid var(--rule)}
+.svc-groups>li{display:grid;grid-template-columns:320px minmax(0,1fr);gap:28px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--rule)}
+.svc-groups h3{display:flex;font:600 12.5px/1.6 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.svc-groups h3 span{flex:none;width:34px;color:var(--muted);letter-spacing:.08em}
+.svc-groups ul{display:flex;flex-wrap:wrap;row-gap:6px}
+.svc-groups ul li+li{margin-left:18px;padding-left:18px;border-left:1px solid var(--rule)}
+.svc-groups a{text-decoration:none;font-size:16px;line-height:1.6;color:inherit}
+.svc-groups a:hover{color:var(--accent-strong)}
+.about-hero .h1{font-size:52px}
+/* services hero: the count word "Twenty-two" is long; at 50px the H1 sets as three even lines instead of five ragged ones */
+.svc-hero .h1{font-size:50px}
+
+/* ---- "lit label" hover (owner approved, r23 prototype; built r24) ----------------------------------------------------
+   One treatment for stand-alone clickable labels: a soft brass glow behind the letters (--gold-l #DEAF6F at 55%, 14px,
+   no offset) and a 4% step forward. Transform and text-shadow only: no box changes size, so nothing on the page moves.
+   Pointer devices on hover, every device on keyboard focus; no growth with reduced motion; no glow in forced colours or print.
+   Targets: the 4 menu words, drawing key rows, home services index, home region names, services jump list and "by name"
+   list, About service names, stand-alone arrow links (hero cross-links, card links, panel links, Residential/Commercial
+   sub-headings) and the footer column links. Not buttons, phone, WhatsApp, email, links in text, pins, the switch, the form.
+   build.py adds <span class="lb"> round the label of key rows and "by name" rows (their link carries the row rule, which
+   must not scale). Footer: .foot-col only, so profile links (if PROFILES is ever filled in) stay as they are. */
+/* the part that grows: an inline label inside a row link */
+.key a .lb,.all-svc li a .lb{display:inline-block}
+.svc-groups a{display:inline-block}
+.nav > a{transform-origin:50% 60%}
+.key a .lb,.index a .t,.regions li[data-region] b,.sheet a span,.all-svc li a .lb,.svc-groups a,
+.panel .more,.xlinks a,.card-link,.res h3 a,.site-foot .foot-col li a{transform-origin:0 60%}
+
+/* the glow: the site's light brass (--gold-l #DEAF6F) at 55%, 14px soft, no offset. Same on charcoal and on ivory. */
+.index .t small{text-shadow:none}
+
+/* 1. glow: pointer devices only, plus keyboard focus everywhere */
+@media (hover:hover) and (pointer:fine){
+  .nav > a:hover,
+  .key a:hover .lb,
+  .index a:hover .t,
+  .regions li[data-region]:hover b,
+  .sheet a:hover span,
+  .all-svc li a:hover .lb,
+  .svc-groups a:hover,
+  .panel .more:hover,.xlinks a:hover,.card-link:hover,.res h3 a:hover,
+  .site-foot .foot-col li a:hover{text-shadow:0 0 14px rgba(222,175,111,.55)}
+}
+.nav > a:focus-visible,
+.key a:focus-visible .lb,
+.index a:focus-visible .t,
+.sheet a:focus-visible span,
+.all-svc li a:focus-visible .lb,
+.svc-groups a:focus-visible,
+.panel .more:focus-visible,.xlinks a:focus-visible,.card-link:focus-visible,.res h3 a:focus-visible,
+.site-foot .foot-col li a:focus-visible{text-shadow:0 0 14px rgba(222,175,111,.55)}
+
+/* 2. the step forward: only when motion is welcome */
+@media (prefers-reduced-motion:no-preference){
+  .key a .lb,.index a .t,.regions li[data-region] b,.sheet a span,.all-svc li a .lb,.svc-groups a,
+  .xlinks a,.card-link,.res h3 a,.site-foot .foot-col li a{transition:transform .18s cubic-bezier(.2,.7,.3,1),text-shadow .18s ease,color .2s}
+  /* these two already animate their colours in site.css; the list is restated with the new properties */
+  .nav > a:not(.nav-mail):not(.nav-quote){transition:transform .18s cubic-bezier(.2,.7,.3,1),text-shadow .18s ease,background-color .2s,color .2s,border-color .2s}
+  .panel .more{transition:transform .18s cubic-bezier(.2,.7,.3,1),text-shadow .18s ease,color .2s}
+  @media (hover:hover) and (pointer:fine){
+    .nav > a:hover,
+    .key a:hover .lb,
+    .index a:hover .t,
+    .regions li[data-region]:hover b,
+    .sheet a:hover span,
+    .all-svc li a:hover .lb,
+    .svc-groups a:hover,
+    .panel .more:hover,.xlinks a:hover,.card-link:hover,.res h3 a:hover,
+    .site-foot .foot-col li a:hover{transform:scale(1.04)}
+  }
+  .nav > a:focus-visible,
+  .key a:focus-visible .lb,
+  .index a:focus-visible .t,
+  .sheet a:focus-visible span,
+  .all-svc li a:focus-visible .lb,
+  .svc-groups a:focus-visible,
+  .panel .more:focus-visible,.xlinks a:focus-visible,.card-link:focus-visible,.res h3 a:focus-visible,
+  .site-foot .foot-col li a:focus-visible{transform:scale(1.04)}
+}
+
+/* 4. on ivory and paper the lit label takes the deep brass (--paper-accent #7A5530, 5.98:1 on ivory),
+      so the warm halo behind it never takes small text under 4.5:1. (Today's hover brass on ivory,
+      --gold-d, is 3.55:1 for the About service names and the Residential/Commercial sub-headings.) */
+@media (hover:hover) and (pointer:fine){
+  .light .index a:hover .t,.paper .index a:hover .t,
+  .light .regions li[data-region]:hover b,.paper .regions li[data-region]:hover b,
+  .light .svc-groups a:hover,.paper .svc-groups a:hover,
+  .light .res h3 a:hover span,.paper .res h3 a:hover span{color:var(--paper-accent)}
+}
+.light .index a:focus-visible .t,.paper .index a:focus-visible .t,
+.light .svc-groups a:focus-visible,.paper .svc-groups a:focus-visible,
+.light .res h3 a:focus-visible span,.paper .res h3 a:focus-visible span{color:var(--paper-accent)}
+
+/* 3. forced colours and print: no glow (the system colours and the focus outline do the work) */
+@media (forced-colors:active){
+  .nav > a,.key a .lb,.index a .t,.regions li b,.sheet a span,.all-svc li a .lb,.svc-groups a,
+  .panel .more,.xlinks a,.card-link,.res h3 a,.site-foot .foot-col li a{text-shadow:none!important}
+}
+@media print{
+  .nav > a,.key a .lb,.index a .t,.regions li b,.sheet a span,.all-svc li a .lb,.svc-groups a,
+  .panel .more,.xlinks a,.card-link,.res h3 a,.site-foot .foot-col li a{text-shadow:none!important;transform:none!important}
+}
+/* ---- end "lit label" hover ---- */
+
+/* desktop only: one layout at every screen size. Pages use <meta name="viewport" content="width=1320">, so phones show this same layout scaled to fit; html has min-width:1300px (the 1240 px content column plus margins), so a narrow window that FIT does not zoom down scrolls sideways instead of reflowing. */
+/* print: black on white, no navigation, form or drawings */
+@media print{
+  .site-head .nav,.nav-acts,.skip,.qform,.q-off,.drawing,.d3,.hero-cta,.cta-pair,.closing .acts,.area-grid > .dark,.hero::before{display:none!important}
+  body,.dark,.light,.paper,.card,.panel,.q-card,.about-card,.site-foot,.site-head{background:#fff!important;color:#000!important;box-shadow:none!important;--muted:#333;--accent:#000;--accent-strong:#000;--rule:#999}
+  .h1 em,.h2 em,.eyebrow,.muted,.lede,a{color:#000!important}
+  /* brass lettering and inlaid rules: solid black text, as the rest of the page prints, and the plain grey rule (printers
+     drop the background the fill is cut from; the ivory bronze is a set colour that the variables above do not reach) */
+  .h1 em,.h2 em,.principles .n,.index .n,.steps li::before,.group-side .num{color:#000!important;background:none!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
+  .index,.principles,.steps{border-image:none!important;box-shadow:none!important}
+  .sec,.group,.page-hero .wrap{padding-top:28px;padding-bottom:28px}
+  .group-side{position:static}
+  .hero .wrap,.hero-split .wrap,.area-grid,.about,.contact-grid{display:block}
+  .closing .frame{padding:24px;border-color:#999}
+}
+
+/* Envelope in front of every email address and on every email button (owner): gold on dark grounds, black on gold or light grounds */
+.mail-link{display:inline;white-space:nowrap}
+.mail-link .i-mail{display:inline-block;vertical-align:-.2em;margin-right:.5em}
+.i-mail{flex:none}
+.mail-link .i-mail{width:1.2em;height:1.2em;color:var(--gold-l)}
+.big-mail.mail-link{display:block}.big-mail.mail-link .i-mail{width:.95em;height:.95em;vertical-align:-.16em;margin-right:.35em}
+.light .mail-link .i-mail,.paper .mail-link .i-mail{color:var(--charcoal)}
+.card .mail-link .i-mail{color:var(--gold-l)}
+.nav .nav-mail{display:inline-flex;align-items:center;gap:9px}
+.nav .nav-mail .i-mail{width:17px;height:17px;color:var(--gold-l)}
+.dark .btn-line .i-mail,.qf-status .btn-line .i-mail{color:var(--gold-l)}
+.light .btn-line .i-mail,.paper .btn-line .i-mail{color:var(--charcoal)}
+/* gold buttons: the envelope takes the button text colour (black on gold, gold on the black light-section variant) */
