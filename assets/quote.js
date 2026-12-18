@@ -94,11 +94,26 @@
   }
   hint.addEventListener('transitionend', function (e) { if (e.target === hint) hintEnd(); });
   for (k = 0; k < svcB.length; k++) svcB[k].addEventListener('change', function () { syncHint(true); });
+
+  /* ---------- snow removal is for commercial properties only ---------- */
+  // Ground snow removal is for plazas and large commercial properties (services.html, residential.html), so while
+  // Residential is chosen the "Snow removal (commercial)" chip is unticked and disabled (dimmed in site.css; its name says
+  // why). Commercial or no type chosen: it can be ticked. Run before the hint is matched to the ticks, at the start,
+  // on every change of type and after Back or a reload.
+  var snowB = form.querySelector('input[name="service"][data-slug="snow"]');
+  function syncSnow() {
+    if (!snowB) return;
+    var res = typeValue() === 'Residential';
+    if (res) snowB.checked = false;
+    snowB.disabled = res;
+  }
+  for (k = 0; k < radios.length; k++) radios[k].addEventListener('change', function () { syncSnow(); syncHint(true); });
+  syncSnow();
   syncHint(false);
   // After a reload or Back the browser puts back the ticks it remembers, and some browsers do it only after this script
   // has run, without a change event. By the time the page is shown they are all back, so the hint is matched to them
   // again then (nothing happens when the ticks are as they were).
-  window.addEventListener('pageshow', function () { syncHint(true); });
+  window.addEventListener('pageshow', function () { syncSnow(); syncHint(true); });
 
   /* ---------- validation ---------- */
   var EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
@@ -153,7 +168,8 @@
   // " + " ("Roofing + Fencing & Railings"); empty when none is ticked. serviceCount: how many are ticked.
   function collect() {
     var names = [];
-    for (var i = 0; i < svcB.length; i++) if (svcB[i].checked) names.push(svcB[i].value);
+    var res = typeValue() === 'Residential';  // never Snow removal with Residential, whatever the browser has put back
+    for (var i = 0; i < svcB.length; i++) if (svcB[i].checked && !(res && svcB[i] === snowB)) names.push(svcB[i].value);
     return {
       name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), address: f.address.value.trim(),
       type: typeValue(), service: names.join(' + '), serviceCount: names.length, soon: checked(soonR), way: checked(wayR),
@@ -265,7 +281,9 @@
   // leads: [the lead, the lead when the message had to be cut]
   function showFallback(leads, reach, kind) {
     var p = el('p', 'qf-lead'), b = el('b'); p.appendChild(b);
-    var btn = el('a', 'btn btn-mail qf-mailto');
+    // its links are marked data-mail-menu like every email link on the site: on a computer a click opens the "Email us"
+    // panel (assets/site.js), with these details for Gmail and Outlook.com
+    var btn = el('a', 'btn btn-mail qf-mailto'); btn.setAttribute('data-mail-menu', '');
     btn.innerHTML = MAIL_SVG_I;
     btn.appendChild(el('span', '', MSG.mailBtn));
     btn.addEventListener('click', function (ev) {
@@ -280,7 +298,7 @@
     });
     cut.appendChild(cb);
     var q = el('p', 'qf-reach'); q.appendChild(document.createTextNode(reach[0]));
-    var ml = link('mailto:' + EMAIL, ''); ml.className = 'mail-link'; ml.innerHTML = MAIL_SVG_I; ml.appendChild(el('span', '', EMAIL)); q.appendChild(ml); q.appendChild(document.createTextNode(reach[1]));
+    var ml = link('mailto:' + EMAIL, ''); ml.className = 'mail-link'; ml.setAttribute('data-mail-menu', ''); ml.innerHTML = MAIL_SVG_I; ml.appendChild(el('span', '', EMAIL)); q.appendChild(ml); q.appendChild(document.createTextNode(reach[1]));
     var tl = link(TEL, PHONE); tl.className = 'nw'; q.appendChild(tl); q.appendChild(document.createTextNode(reach[2]));
     ready = { btn: btn, cut: cut, lead: b, leads: leads };
     refresh();  // the lead, the link and the cut note are filled in before the panel is shown and announced
@@ -295,8 +313,13 @@
   // (a double-click); changed details, a later submit and the panel button itself always open it.
   function handOff(leads, reach, kind) {
     showFallback(leads, reach, kind);
-    var href = ready.btn.getAttribute('href'), t = now();
-    if (href !== opened.href || t - opened.at > OPEN_GAP) { opened = { at: t, href: href }; ready.btn.click(); }
+    var btn = ready.btn, href = btn.getAttribute('href'), t = now();
+    // this opening is the form's, not a click on the link, so it is the plain mailto: the "Email us" panel (site.js) is
+    // for the visitor's own clicks, and the mark is off while this one runs (click() runs the listeners at once)
+    if (href !== opened.href || t - opened.at > OPEN_GAP) {
+      opened = { at: t, href: href };
+      btn.removeAttribute('data-mail-menu'); btn.click(); btn.setAttribute('data-mail-menu', '');
+    }
   }
 
   /* ---------- key set: send through Web3Forms ---------- */

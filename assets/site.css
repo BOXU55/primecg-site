@@ -557,6 +557,8 @@ h1,h2,h3{margin:0;font-weight:400}
 @media (forced-colors:active){.chips input:checked+label::before{border:3px solid Highlight}}
 .chips input:focus-visible+label{outline:2px solid var(--gold-l);outline-offset:2px}
 .chips input:checked:focus-visible+label{outline-color:#fff}
+/* "Snow removal (commercial)" while Residential is chosen (quote.js): dimmed, and it takes no click */
+.chips input:disabled+label{opacity:.4;cursor:default;pointer-events:none}
 /* the timing of .seg: the gold is nearly solid by the time the name has turned dark */
 @media (prefers-reduced-motion:no-preference){
   .chips label{transition:color .3s,background-color .2s,border-color .2s}

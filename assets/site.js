@@ -1,7 +1,8 @@
-/* PRIME CONSTRUCTION GROUP: the "Email us" buttons, on every page.
+/* PRIME CONSTRUCTION GROUP: the "Email us" buttons and every other link to the address, on every page.
    An "Email us" button is a mailto link, and a mailto link does nothing on a computer where no email program is set up.
-   So on a computer (a mouse or trackpad: FINE below) a plain click, or Enter, on a button that tools/build.py marked
-   data-mail-menu (the header button and every mail_btn) opens a small panel at the button instead: the address as text,
+   So on a computer (a mouse or trackpad: FINE below) a plain click, or Enter, on a link marked data-mail-menu (every
+   mailto link on the site: the header button, every mail_btn and every address written as text in tools/build.py, and
+   the links quote.js adds to the quote form's panels) opens a small panel at the link instead: the address as text,
    "Copy address", and three ways to write the email. Gmail and Outlook.com open in a new tab with the button's own
    address, subject and text filled in; "Use my email app" is the button's own link, unchanged.
    On a phone or tablet, with Ctrl, Shift, Alt or the Command key held, on a middle click, and when this script or the
@@ -192,7 +193,8 @@
 
   document.addEventListener('click', function (ev) {
     var t = ev.target, btn = t.closest && t.closest('[data-mail-menu]'), again;
-    if (!btn || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || !live()) return;
+    // (a click the link's own listener has cancelled, as quote.js does when the form has errors, is left alone)
+    if (!btn || ev.defaultPrevented || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || !live()) return;
     // A double click is one act. Its first click has opened or closed the panel, and the clicks that complete it do
     // nothing more (ev.detail counts them; a key press gives 0): taken as a click of its own, the second would undo the
     // first at once, and a visitor who double-clicks links would see the panel flash and go. A link that is not a
@@ -246,5 +248,7 @@
   // the main pointer changed (a keyboard cover taken off or put on): an open panel goes, and the buttons are marked again
   function repoint() { close(); mark(); }
   mark();
+  // links added later (quote.js writes its panels after the page has loaded) are marked as they come
+  if (window.MutationObserver) new MutationObserver(mark).observe(document.body, { childList: true, subtree: true });
   if (FINE.addEventListener) FINE.addEventListener('change', repoint); else if (FINE.addListener) FINE.addListener(repoint);
 })();
