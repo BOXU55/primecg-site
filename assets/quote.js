@@ -43,8 +43,10 @@
   var W3F_URL = 'https://api.web3forms.com/submit', SEND_TIMEOUT = 15000, FROM_NAME = 'Website quote form';
 
   var $ = function (id) { return document.getElementById(id); };
-  var f = { name: $('q-name'), phone: $('q-phone'), email: $('q-email'), address: $('q-address'), service: $('q-service'), message: $('q-message') };
+  var f = { name: $('q-name'), phone: $('q-phone'), email: $('q-email'), address: $('q-address'), message: $('q-message') };
   var radios = form.querySelectorAll('input[name="type"]'), soonR = form.querySelectorAll('input[name="soon"]'), wayR = form.querySelectorAll('input[name="way"]');
+  // the service tick boxes, in the order of the service list (FORM_SERVICES in tools/build.py): several can be ticked, or none
+  var svcB = form.querySelectorAll('input[name="service"]');
   var typeBox = form.querySelector('.seg-f');
   var hp = $('q-website'), bot = $('q-botcheck'), status = $('q-status'), hint = $('q-hint');
   var keyEl = form.querySelector('input[name="access_key"]'), KEY = keyEl ? keyEl.value : '';
@@ -56,20 +58,29 @@
     var qs = new URLSearchParams(location.search);
     var t = (qs.get('type') || '').toLowerCase();
     for (var i = 0; i < radios.length; i++) if (radios[i].value.toLowerCase() === t) radios[i].checked = true;
+    // only a box's own slug ticks it; any other value ticks nothing, and the value itself is never written into the page
     var sv = (qs.get('service') || '').toLowerCase();
-    if (sv) for (var j = 0; j < f.service.options.length; j++) if (f.service.options[j].getAttribute('data-slug') === sv) f.service.selectedIndex = j;
+    for (var j = 0; j < svcB.length; j++) if (svcB[j].getAttribute('data-slug') === sv) svcB[j].checked = true;
   } catch (e) { /* old browser: no preselect */ }
 
-  /* ---------- the chosen service's "For a faster quote, send us" list, above the message box ---------- */
-  // Its height eases open or shut (.qf-hint transition in site.css), so the message box glides instead of jumping;
-  // under reduced motion there is no transition and the list just appears. Only content below the service menu moves.
+  /* ---------- the ticked services' "For a faster quote, send us" lists, above the message box ---------- */
+  // One block (tools/build.py): the heading, the address line that every list starts with, then each ticked service's
+  // own lines in the order of the boxes, under the service's name once two or more are ticked. The numbers count on
+  // through whatever is shown (a CSS counter). Nothing ticked: no block.
+  // Its height eases open, shut or to the next size (.qf-hint transition in site.css), so the message box glides instead
+  // of jumping; under reduced motion there is no transition and the block just changes. Only content below the boxes moves.
   var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null, hintTimer = 0;
+  var hintBox = hint.firstElementChild, hintOf = [];  // hintOf[k]: the list of box k's service, with the service's name row first
+  for (var k = 0; k < svcB.length; k++) hintOf[k] = hintBox.querySelector('[data-hint="' + svcB[k].getAttribute('data-slug') + '"]');
   function hintEnd() { clearTimeout(hintTimer); hint.style.height = ''; }
+  function show(el, on) { if (el.hidden !== on) return false; el.hidden = !on; return true; }  // true when it changed
   function syncHint(animate) {
-    var o = f.service.options[f.service.selectedIndex], slug = (o && o.getAttribute('data-slug')) || '', kids = hint.children, from = hint.offsetHeight, changed = false;
-    for (var i = 0; i < kids.length; i++) {
-      var on = kids[i].getAttribute('data-hint') === slug;
-      if (kids[i].hidden === on) { kids[i].hidden = !on; changed = true; }
+    var from = hint.offsetHeight, n = 0, i, changed;
+    for (i = 0; i < svcB.length; i++) if (svcB[i].checked) n++;
+    changed = show(hintBox, n > 0);
+    for (i = 0; i < svcB.length; i++) {
+      if (show(hintOf[i], svcB[i].checked)) changed = true;
+      if (show(hintOf[i].firstElementChild, n > 1)) changed = true;
     }
     if (!changed) return;
     hintEnd();
@@ -82,8 +93,12 @@
     hintTimer = setTimeout(hintEnd, 600);  // in case transitionend does not come
   }
   hint.addEventListener('transitionend', function (e) { if (e.target === hint) hintEnd(); });
-  f.service.addEventListener('change', function () { syncHint(true); });
+  for (k = 0; k < svcB.length; k++) svcB[k].addEventListener('change', function () { syncHint(true); });
   syncHint(false);
+  // After a reload or Back the browser puts back the ticks it remembers, and some browsers do it only after this script
+  // has run, without a change event. By the time the page is shown they are all back, so the hint is matched to them
+  // again then (nothing happens when the ticks are as they were).
+  window.addEventListener('pageshow', function () { syncHint(true); });
 
   /* ---------- validation ---------- */
   var EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
@@ -134,10 +149,14 @@
   });
   for (var r = 0; r < radios.length; r++) radios[r].addEventListener('change', function () { if (tried) check('type'); });
 
+  // service: the ticked services' names in the order of the boxes (not the order they were ticked in), joined with
+  // " + " ("Roofing + Fencing & Railings"); empty when none is ticked. serviceCount: how many are ticked.
   function collect() {
+    var names = [];
+    for (var i = 0; i < svcB.length; i++) if (svcB[i].checked) names.push(svcB[i].value);
     return {
       name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), address: f.address.value.trim(),
-      type: typeValue(), service: f.service.value, soon: checked(soonR), way: checked(wayR),
+      type: typeValue(), service: names.join(' + '), serviceCount: names.length, soon: checked(soonR), way: checked(wayR),
       message: f.message.value.trim().replace(/\r?\n/g, '\r\n')
     };
   }
@@ -145,6 +164,8 @@
   /* ---------- the subject, for sorting the requests in the inbox (both modes) ---------- */
   // "Quote request: Roofing, Mississauga, As soon as possible": the service, the place (the part of the address after
   // its last comma, or the whole address when it has none; at most 40 characters) and how soon; empty parts are left out.
+  // One or two services are named ("Roofing + Fencing & Railings"); three or more are counted ("3 services"), so the
+  // subject stays short. The full list is always in the email body and in the Web3Forms request.
   // A last part that is only the province, a postal code or the country ("..., Toronto, ON M5V 2T6", "..., Canada") names
   // no place to sort by, so the part before it is used (the whole field still, when nothing else is left).
   var REGION = /^(?:(?:on|ont\.?|ontario)(?:\s+[a-z]\d[a-z]\s?\d[a-z]\d)?|[a-z]\d[a-z]\s?\d[a-z]\d|canada)$/i;
@@ -162,24 +183,53 @@
     return clip(p || last, 40);
   }
   function subject(d) {
-    var parts = [d.service, place(d.address), d.soon].filter(function (x) { return x; });
+    var parts = [d.serviceCount > 2 ? d.serviceCount + ' services' : d.service, place(d.address), d.soon].filter(function (x) { return x; });
     return 'Quote request' + (parts.length ? ': ' + parts.join(', ') : '');
   }
 
   /* ---------- the email hand-off ---------- */
-  function mailtoHref(d) {
+  // d: the details for the body's lines; whole: the details as typed, for the subject, when d's own lines were shortened
+  function mailtoHref(d, whole) {
     var body = ['Hello,', '', 'Name: ' + d.name, 'Phone: ' + d.phone, 'Email: ' + d.email, 'Best way to reach you: ' + d.way, 'Address or city: ' + d.address,
       'Property type: ' + d.type, 'Service: ' + d.service, 'How soon: ' + d.soon, '', 'What needs to be done:', d.message, '', 'Photos attached: yes / no', ''].join('\r\n');
-    return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject(d)) + '&body=' + encodeURIComponent(body);
+    return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject(whole || d)) + '&body=' + encodeURIComponent(body);
   }
-  // the link for these details; a message too long for the link is cut (whole characters only) and marked
+  // the link for these details; a message too long for the link is cut (whole characters only) and marked.
+  // The message is cut first: with all eight services ticked the fixed lines take about 750 of the link's characters, which
+  // leaves the typed details and the message about 1,250. Should the typed one-line details leave no room for even the
+  // start of the message (far more than a name, a phone number, an email address and an address take), the name and the
+  // address are shortened, to 80 characters each, then less, as the photos link does (photosHref); the phone number and
+  // the email address, which a reply depends on, only when that is not enough. A shortened line ends in "...". The
+  // message then gets the room that is left: all of it when it fits, else its start with the note. So the link never
+  // passes MAX_HREF, whatever is typed, and `cut` says whether the message itself was shortened (the panel's copy block
+  // is about the message only). The subject still names the place from the address as typed.
   function build(d) {
     var href = mailtoHref(d);
     if (href.length <= MAX_HREF) return { href: href, cut: false };
-    var chars = Array.from ? Array.from(d.message) : d.message.split(''), lo = 0, hi = chars.length, mid;
-    var withMsg = function (n) { var c = {}; for (var k in d) c[k] = d[k]; c.message = chars.slice(0, n).join('').replace(/\s+$/, '') + (n ? '\r\n' : '') + MSG.cutNote; return c; };
-    while (lo < hi) { mid = (lo + hi + 1) >> 1; if (mailtoHref(withMsg(mid)).length <= MAX_HREF) lo = mid; else hi = mid - 1; }
-    return { href: mailtoHref(withMsg(lo)), cut: true };
+    var chars = Array.from ? Array.from(d.message) : d.message.split(''), fit = {}, cut = true, ok, k, n;
+    for (k in d) fit[k] = d[k];
+    function fits() { return mailtoHref(fit, d).length <= MAX_HREF; }
+    // the first n characters of the message with the note under them: true when the link takes that
+    function start(n) { fit.message = chars.slice(0, n).join('').replace(/\s+$/, '') + '\r\n' + MSG.cutNote; return fits(); }
+    // the longest start of the message that fits beside fit's other lines; false when not even its first character does
+    function cutMessage() {
+      var lo = 0, hi = chars.length, mid;
+      while (lo < hi) { mid = (lo + hi + 1) >> 1; if (start(mid)) lo = mid; else hi = mid - 1; }
+      return lo > 0 && start(lo);
+    }
+    function capped(s, n) { var c = clip(s, n) + '...'; return c.length < s.length ? c : s; }  // only when that makes it shorter
+    // the name and the address at most n characters, the phone number and the email address too when `all`; then the
+    // whole message when it fits now, else its start
+    function shorten(n, all) {
+      fit.name = capped(d.name, n); fit.address = capped(d.address, n);
+      if (all) { fit.phone = capped(d.phone, n); fit.email = capped(d.email, n); }
+      fit.message = d.message; cut = !fits();
+      return !cut || cutMessage();
+    }
+    ok = cutMessage();
+    for (n = 80; n >= 10 && !ok; n -= 10) ok = shorten(n, false);
+    for (n = 80; n >= 0 && !ok; n -= 10) ok = shorten(n, true);
+    return { href: mailtoHref(fit, d), cut: cut };
   }
   function copyText(t, done) {
     function legacy() {
