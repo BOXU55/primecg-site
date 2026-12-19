@@ -682,7 +682,21 @@
      and settled, and kick() starts it again for a highlight, a drag and its fling, a resize or a redraw */
   var insts = [], raf = 0, lastT = 0;
   /* the mouse (or pen) pointer, [client x, client y], while it is in the window (see IP.sync) */
-  var ptr = null;
+  var ptr = null, RO = 'ResizeObserver' in window;
+  /* canvas pixels per CSS pixel: twice the size the drawing really has on the screen, and never more than 2 per CSS
+     pixel (as before). On a phone the whole 1320 px page shows at about 0.3 (the visual viewport's scale), and in a
+     narrow window FIT's zoom on <html> shrinks it the same way, so a canvas drawn at 2 per CSS pixel there had up to ten
+     times the pixels the screen shows, all drawn again each frame and then scaled down. Twice the screen's pixels, scaled
+     down by the browser as before, keeps the fine lines looking exactly as they did (drawn at the screen's own size they
+     read softer); on a computer at full size nothing changes. Pinch zoom raises the scale, and the canvas is measured and
+     drawn again at its new size (see remeasure below). */
+  var CSSZOOM = (function () { try { return !!(window.CSS && CSS.supports && CSS.supports('zoom', '2')); } catch (e) { return false; } })();
+  function ratio() {
+    var r = window.devicePixelRatio || 1, v = window.visualViewport, s = v && v.scale > 0 ? v.scale : 1,
+      z = CSSZOOM ? parseFloat(doc.documentElement.style.zoom) || 1 : 1;
+    /* in steps of 1/8, so a pinch draws the canvas again only every few per cent of zoom */
+    return Math.min(2, r, Math.ceil(16 * r * s * z) / 8);
+  }
   function kick() { if (!raf) raf = requestAnimationFrame(tick); }
   function tick(now) {
     raf = 0;
@@ -698,7 +712,9 @@
     var I = this, name = stage.getAttribute('data-model');
     this.fig = fig; this.stage = stage; this.name = name;
     this.vis = !('IntersectionObserver' in window);
-    this.pins = {}; this.keys = {}; this.hl = 0; this.hv = 0; this.fc = 0; this.dirty = true;
+    /* dirty: the canvas must be drawn again even if nothing moved; sz: the stage's width and canvas pixel ratio, measured
+       again (null) only after a resize, a zoom or a pinch, so a frame forces no layout */
+    this.pins = {}; this.keys = {}; this.hl = 0; this.hv = 0; this.fc = 0; this.dirty = true; this.sz = null;
     this.h = new Float32Array(10); this.P = new Float32Array(10).fill(1);
     /* tp: trace progress per part (1: fully lit); pend: a pointed part waiting out DWELL; st: the steer under way;
        sr: the speed a cancelled steer coasts out with; lv: a pin the pointer seemed to leave (settled by the document's
@@ -712,6 +728,8 @@
     cv.setAttribute('aria-hidden', 'true');
     stage.insertBefore(cv, stage.querySelector('.d3-pins'));
     this.ctx = cv.getContext('2d');
+    /* a 2D context the browser dropped (a GPU reset) comes back blank: draw it again */
+    cv.addEventListener('contextrestored', function () { I.dirty = true; kick(); });
     each(stage.querySelectorAll('.d3-pin'), function (a) { var n = +a.getAttribute('data-n'); I.pins[n] = { el: a, x: 0, y: 0, z: 0, o: 0, occ: 1 }; I.bind(a, n, true); });
     if (this.key) each(this.key.querySelectorAll('a[data-n]'), function (a) { var n = +a.getAttribute('data-n'); I.keys[n] = a; I.bind(a, n, false); });
     this.restart();
@@ -754,8 +772,8 @@
       /* a steer's coast does not wait offscreen to finish when the drawing is seen again */
       new IntersectionObserver(function (es) { es.forEach(function (e) { I.vis = e.isIntersecting; }); if (I.vis) { I.dirty = true; kick(); } else I.sr = 0; }, { rootMargin: '40px' }).observe(stage);
     }
-    if ('ResizeObserver' in window) new ResizeObserver(function () {
-      I.dirty = true;
+    if (RO) new ResizeObserver(function () {
+      I.dirty = true; I.sz = null;
       /* the loop is idle (at rest, or reduced motion): draw this frame now, before it is painted, so the pins (placed
          in px by placePins) do not trail the stage by one frame. dt 0: nothing moves, it only redraws */
       if (!raf && I.M && I.M.ready && I.active()) I.frame(performance.now(), 0);
@@ -789,7 +807,7 @@
       if (I.hv !== n || I.hvEl !== el) return;
       /* a pin can slide away from a still pointer while the model turns: that leave waits for the pointer to move
          (one into nothing, out of the window, is real at once) */
-      if (pin && e.relatedTarget) { I.lv = el; return; }
+      if (pin && e.relatedTarget) { I.lv = el; I.dirty = true; return; }
       I.hv = 0; I.applyHL();
     });
     el.addEventListener('focus', function () { I.fc = n; I.applyHL(); });
@@ -872,16 +890,18 @@
     }
     if (!turn) this.stopSteer();
     /* trace it after the turn (or now); a part already lit by an earlier decision stays lit */
-    if (turn || (!this.tracing && this.tp[n] < 1)) { this.tp[n] = 0; this.trWait = true; this.tracing = false; }
+    if (turn || (!this.tracing && this.tp[n] < 1)) { this.tp[n] = 0; this.trWait = true; this.tracing = false; this.dirty = true; }
   };
   IP.active = function () { return this.vis && !doc.hidden && !this.stage.hidden; };
   IP.resize = function () {
-    var w = this.stage.clientWidth, dpr = Math.min(2, window.devicePixelRatio || 1), h, M = this.M, ex, s;
+    if (!this.sz || !RO) { this.sz = [this.stage.clientWidth, ratio()]; this.pwh = null; }
+    var w = this.sz[0], dpr = this.sz[1], h, M = this.M, ex, s;
+    if (!w) this.sz = null;
     if (!w) return false;
     if (w === this.cw && dpr === this.dpr) return true;
     h = Math.round(w * ASPECT);
-    this.cw = w; this.ch = h; this.dpr = dpr;
-    this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
+    this.cw = w; this.ch = h; this.dpr = dpr; this.dirty = true;
+    this.cv.width = Math.max(1, Math.round(w * dpr)); this.cv.height = Math.max(1, Math.round(h * dpr));
     ex = M.ex;
     s = Math.min(w * 0.93 / (2 * ex[0]), h * 0.88 / (ex[2] - ex[1]));
     this.s = s; this.cx = w / 2; this.cy = h / 2 + s * (ex[1] + ex[2]) / 2;
@@ -903,7 +923,7 @@
     }
     if (!this.M.ready && !this.M.prep(6)) return true;
     if (!this.resize()) return false;
-    var rm = reduced(), M = this.M, i, anim = false, hmax = 0;
+    var rm = reduced(), M = this.M, i, anim = false, hmax = 0, chg = this.dirty, tr = this.tracing;
     if (this.t0 == null) this.t0 = now;
     var t = rm ? 99 : (now - this.t0) / 1000;
     /* highlight levels */
@@ -911,6 +931,7 @@
       var tg = this.hl === i ? 1 : 0, hv = this.h[i];
       hv = rm ? tg : hv + (tg - hv) * (1 - Math.exp(-dt * 12));
       if (Math.abs(hv - tg) < 0.004) hv = tg; else anim = true;
+      if (hv !== this.h[i]) chg = true;
       this.h[i] = hv; if (hv > hmax) hmax = hv;
     }
     this.hmax = hmax;
@@ -976,7 +997,9 @@
       }
     }
     if (rm && !this.drag) this.vel = 0;
-    this.render(this.ryaw());
+    /* drawn only when something on it changed: the view, a highlight, the draw-in, a trace, a pin fading, the size */
+    var ry = this.ryaw();
+    if (chg || this.dirty || ry !== this.ly || drawing || tr || this.tracing || this.pinAnim) { this.ly = ry; this.render(ry); }
     /* idle once at rest, still, settled (highlight, steer, trace, pins) and drawn in */
     var more = (!rm && (!this.rest || this.vel !== 0)) || anim || this.drag || drawing || this.pinAnim ||
       !!(this.pend || this.st || this.sr || this.trWait || this.tracing);
@@ -1181,7 +1204,8 @@
     }
     list.sort(function (a, b) { return b.z - a.z; });
     /* the box the pins sit in (.d3-pins, the size of the stage) in exact px: cw and ch are rounded */
-    var cs = list.length && (this.pcs || (this.pcs = window.getComputedStyle(list[0].el.parentNode))), pw = parseFloat(cs && cs.width) || w, ph = parseFloat(cs && cs.height) || h;
+    if (list.length && !this.pwh) { var cs = window.getComputedStyle(list[0].el.parentNode); this.pwh = [parseFloat(cs.width) || w, parseFloat(cs.height) || h]; }
+    var pw = this.pwh ? this.pwh[0] : w, ph = this.pwh ? this.pwh[1] : h;
     ctx.lineCap = 'round';
     for (i = 0; i < list.length; i++) {
       pin = list[i];
@@ -1202,17 +1226,23 @@
          nothing (no layout shift). Then the transform of draw3d.css (centred on the place) and the pin's scale. */
       var st = pin.el.style, pl = (pin.x / w * 100).toFixed(3), pt = (pin.y / h * 100).toFixed(3);
       if (pl + ' ' + pt !== pin.lt) { pin.lt = pl + ' ' + pt; laid = true; }
+      var tf = 'translate(' + ((pl - 50) * pw / 100).toFixed(3) + 'px,' + ((pt - 50) * ph / 100).toFixed(3) + 'px) translate(-50%,-50%)' + (pin.sc < 0.999 ? ' scale(' + pin.sc.toFixed(3) + ')' : ''),
+        oo = op.toFixed(3), pe = op < 0.02 || (this.lv && this.lv !== pin.el) ? 'none' : '', hd = !on && pin.occ < 0.5, zi = on ? 50 : i + 1,
+        sk = pin.lt + '|' + tf + '|' + oo + '|' + pe + '|' + hd + '|' + zi;
+      /* written only when something changed, so a still pin costs the page no style work */
+      if (sk === pin.sk) continue;
+      pin.sk = sk;
       st.left = pl + '%';
       st.top = pt + '%';
-      st.opacity = op.toFixed(3);
-      st.transform = 'translate(' + ((pl - 50) * pw / 100).toFixed(3) + 'px,' + ((pt - 50) * ph / 100).toFixed(3) + 'px) translate(-50%,-50%)' + (pin.sc < 0.999 ? ' scale(' + pin.sc.toFixed(3) + ')' : '');
+      st.opacity = oo;
+      st.transform = tf;
       /* opacity only: a pin stays in the tab order during the draw-in */
       st.visibility = '';
       /* while a lit pin that slid away is held for a still pointer (lv), the other pins let clicks through: one that has
          slid under the pointer meanwhile is not opened by a click meant for the lit one */
-      st.pointerEvents = op < 0.02 || (this.lv && this.lv !== pin.el) ? 'none' : '';
-      pin.el.classList.toggle('is-hid', !on && pin.occ < 0.5);
-      st.zIndex = on ? 50 : i + 1;
+      st.pointerEvents = pe;
+      pin.el.classList.toggle('is-hid', hd);
+      st.zIndex = zi;
     }
     ctx.globalAlpha = 1;
     this.pinAnim = moving;
@@ -1272,8 +1302,14 @@
   doc.addEventListener('pointermove', function (e) { ptr = e.pointerType === 'touch' ? null : [e.clientX, e.clientY]; }, true);
   doc.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') ptr = null; }, true);
   doc.addEventListener('mouseout', function (e) { if (!e.relatedTarget) ptr = null; }, true);
-  doc.addEventListener('visibilitychange', function () { if (!doc.hidden) kick(); else insts.forEach(function (I) { I.sr = 0; }); });
-  window.addEventListener('resize', function () { insts.forEach(function (I) { I.dirty = true; }); kick(); });
+  /* shown again: every drawing is drawn again, even one at rest, since a phone may drop a hidden tab's canvas pixels */
+  doc.addEventListener('visibilitychange', function () { insts.forEach(function (I) { if (doc.hidden) I.sr = 0; else I.dirty = true; }); if (!doc.hidden) kick(); });
+  /* a resize, a change of FIT's zoom (it is set again on DOMContentLoaded and load) or a pinch zoom: the stage and the
+     canvas are measured again in the next frame, and drawn again only if their size changed (see resize) */
+  function remeasure() { insts.forEach(function (I) { I.sz = null; }); kick(); }
+  window.addEventListener('resize', remeasure);
+  window.addEventListener('load', remeasure);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', remeasure);
   if (mq) {
     var onRM = function () { insts.forEach(function (I) { I.restart(); }); kick(); };
     if (mq.addEventListener) mq.addEventListener('change', onRM); else if (mq.addListener) mq.addListener(onRM);

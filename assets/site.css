@@ -274,11 +274,13 @@ h1,h2,h3{margin:0;font-weight:400}
 .light .panel{background:#fff;border-color:var(--rule-l)}
 .panel .h3{margin-bottom:16px}
 .panel p{color:var(--muted)}
-.panel .more{display:inline-flex;align-items:center;gap:10px;margin-top:auto;font:600 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--accent);padding:8px 0;border-bottom:1px solid currentColor}
-.panel .more svg{width:16px;height:16px}
-.panel .more:hover{color:var(--ink)}
-.dark .panel .more:hover{color:var(--gold-l)}
-@media (prefers-reduced-motion:no-preference){.panel .more{transition:color .2s}.panel .more svg{transition:transform .25s ease}.panel .more:hover svg{transform:translateX(4px)}}
+.more{display:inline-flex;align-items:center;gap:10px;margin-top:auto;font:600 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--accent);padding:8px 0;border-bottom:1px solid currentColor}
+.more svg{width:16px;height:16px}
+.more:hover{color:var(--ink)}
+.dark .more:hover{color:var(--gold-l)}
+@media (prefers-reduced-motion:no-preference){.more{transition:color .2s}.more svg{transition:transform .25s ease}.more:hover svg{transform:translateX(4px)}}
+/* home: the Residential and Commercial panels close the services section, under the trade groups */
+.who-split{margin-top:64px}
 
 /* area */
 .area-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:86.4px;align-items:center}
@@ -762,14 +764,8 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
 .ac-links{display:flex;flex-wrap:wrap;gap:10px 28px;margin:26px 0 0;padding-top:20px;border-top:1px solid var(--rule-d);font-size:15px}
 .about-prose p{font-size:18px}
 .about-prose p:last-child{margin-bottom:0}
-.svc-groups{border-top:1px solid var(--rule)}
-.svc-groups>li{display:grid;grid-template-columns:320px minmax(0,1fr);gap:28px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--rule)}
-.svc-groups h3{display:flex;font:600 12.5px/1.6 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
-.svc-groups h3 span{flex:none;width:34px;color:var(--muted);letter-spacing:.08em}
-.svc-groups ul{display:flex;flex-wrap:wrap;row-gap:6px}
-.svc-groups ul li+li{margin-left:18px;padding-left:18px;border-left:1px solid var(--rule)}
-.svc-groups a{text-decoration:none;font-size:16px;line-height:1.6;color:inherit}
-.svc-groups a:hover{color:var(--accent-strong)}
+/* About, "Who we are": each row names a page and links to it (home page: owner's plan, 2026-12-19, says each thing once) */
+.about-more .more{margin-top:14px}
 .about-hero .h1{font-size:52px}
 /* services hero: the count word "Twenty-two" is long; at 50px the H1 sets as three even lines instead of five ragged ones */
 .svc-hero .h1{font-size:50px}
@@ -779,16 +775,15 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
    no offset) and a 4% step forward. Transform and text-shadow only: no box changes size, so nothing on the page moves.
    Pointer devices on hover, every device on keyboard focus; no growth with reduced motion; no glow in forced colours or print.
    Targets: the 4 menu words, drawing key rows, home services index, home region names, services jump list and "by name"
-   list, About service names, stand-alone arrow links (hero cross-links, card links, panel links, Residential/Commercial
+   list, stand-alone arrow links (hero cross-links, card links, .more links, Residential/Commercial
    sub-headings) and the footer column links. Not buttons, phone, WhatsApp, email, links in text, pins, the switch, the form.
    build.py adds <span class="lb"> round the label of key rows and "by name" rows (their link carries the row rule, which
    must not scale). Footer: .foot-col only, so profile links (if PROFILES is ever filled in) stay as they are. */
 /* the part that grows: an inline label inside a row link */
 .key a .lb,.all-svc li a .lb{display:inline-block}
-.svc-groups a{display:inline-block}
 .nav > a{transform-origin:50% 60%}
-.key a .lb,.index a .t,.regions li[data-region] b,.sheet a span,.all-svc li a .lb,.svc-groups a,
-.panel .more,.xlinks a,.card-link,.res h3 a,.site-foot .foot-col li a{transform-origin:0 60%}
+.key a .lb,.index a .t,.regions li[data-region] b,.sheet a span,.all-svc li a .lb,
+.more,.xlinks a,.card-link,.res h3 a,.site-foot .foot-col li a{transform-origin:0 60%}
 
 /* the glow: the site's light brass (--gold-l #DEAF6F) at 55%, 14px soft, no offset. Same on charcoal and on ivory. */
 .index .t small{text-shadow:none}
@@ -801,8 +796,7 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
   .regions li[data-region]:hover b,
   .sheet a:hover span,
   .all-svc li a:hover .lb,
-  .svc-groups a:hover,
-  .panel .more:hover,.xlinks a:hover,.card-link:hover,.res h3 a:hover,
+  .more:hover,.xlinks a:hover,.card-link:hover,.res h3 a:hover,
   .site-foot .foot-col li a:hover{text-shadow:0 0 14px rgba(222,175,111,.55)}
 }
 .nav > a:focus-visible,
@@ -810,17 +804,16 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
 .index a:focus-visible .t,
 .sheet a:focus-visible span,
 .all-svc li a:focus-visible .lb,
-.svc-groups a:focus-visible,
-.panel .more:focus-visible,.xlinks a:focus-visible,.card-link:focus-visible,.res h3 a:focus-visible,
+.more:focus-visible,.xlinks a:focus-visible,.card-link:focus-visible,.res h3 a:focus-visible,
 .site-foot .foot-col li a:focus-visible{text-shadow:0 0 14px rgba(222,175,111,.55)}
 
 /* 2. the step forward: only when motion is welcome */
 @media (prefers-reduced-motion:no-preference){
-  .key a .lb,.index a .t,.regions li[data-region] b,.sheet a span,.all-svc li a .lb,.svc-groups a,
+  .key a .lb,.index a .t,.regions li[data-region] b,.sheet a span,.all-svc li a .lb,
   .xlinks a,.card-link,.res h3 a,.site-foot .foot-col li a{transition:transform .18s cubic-bezier(.2,.7,.3,1),text-shadow .18s ease,color .2s}
   /* these two already animate their colours in site.css; the list is restated with the new properties */
   .nav > a:not(.nav-mail):not(.nav-quote){transition:transform .18s cubic-bezier(.2,.7,.3,1),text-shadow .18s ease,background-color .2s,color .2s,border-color .2s}
-  .panel .more{transition:transform .18s cubic-bezier(.2,.7,.3,1),text-shadow .18s ease,color .2s}
+  .more{transition:transform .18s cubic-bezier(.2,.7,.3,1),text-shadow .18s ease,color .2s}
   @media (hover:hover) and (pointer:fine){
     .nav > a:hover,
     .key a:hover .lb,
@@ -828,8 +821,7 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
     .regions li[data-region]:hover b,
     .sheet a:hover span,
     .all-svc li a:hover .lb,
-    .svc-groups a:hover,
-    .panel .more:hover,.xlinks a:hover,.card-link:hover,.res h3 a:hover,
+    .more:hover,.xlinks a:hover,.card-link:hover,.res h3 a:hover,
     .site-foot .foot-col li a:hover{transform:scale(1.04)}
   }
   .nav > a:focus-visible,
@@ -837,32 +829,29 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
   .index a:focus-visible .t,
   .sheet a:focus-visible span,
   .all-svc li a:focus-visible .lb,
-  .svc-groups a:focus-visible,
-  .panel .more:focus-visible,.xlinks a:focus-visible,.card-link:focus-visible,.res h3 a:focus-visible,
+  .more:focus-visible,.xlinks a:focus-visible,.card-link:focus-visible,.res h3 a:focus-visible,
   .site-foot .foot-col li a:focus-visible{transform:scale(1.04)}
 }
 
 /* 4. on ivory and paper the lit label takes the deep brass (--paper-accent #7A5530, 5.98:1 on ivory),
       so the warm halo behind it never takes small text under 4.5:1. (Today's hover brass on ivory,
-      --gold-d, is 3.55:1 for the About service names and the Residential/Commercial sub-headings.) */
+      --gold-d, is 3.55:1 for the Residential/Commercial sub-headings.) */
 @media (hover:hover) and (pointer:fine){
   .light .index a:hover .t,.paper .index a:hover .t,
   .light .regions li[data-region]:hover b,.paper .regions li[data-region]:hover b,
-  .light .svc-groups a:hover,.paper .svc-groups a:hover,
   .light .res h3 a:hover span,.paper .res h3 a:hover span{color:var(--paper-accent)}
 }
 .light .index a:focus-visible .t,.paper .index a:focus-visible .t,
-.light .svc-groups a:focus-visible,.paper .svc-groups a:focus-visible,
 .light .res h3 a:focus-visible span,.paper .res h3 a:focus-visible span{color:var(--paper-accent)}
 
 /* 3. forced colours and print: no glow (the system colours and the focus outline do the work) */
 @media (forced-colors:active){
-  .nav > a,.key a .lb,.index a .t,.regions li b,.sheet a span,.all-svc li a .lb,.svc-groups a,
-  .panel .more,.xlinks a,.card-link,.res h3 a,.site-foot .foot-col li a{text-shadow:none!important}
+  .nav > a,.key a .lb,.index a .t,.regions li b,.sheet a span,.all-svc li a .lb,
+  .more,.xlinks a,.card-link,.res h3 a,.site-foot .foot-col li a{text-shadow:none!important}
 }
 @media print{
-  .nav > a,.key a .lb,.index a .t,.regions li b,.sheet a span,.all-svc li a .lb,.svc-groups a,
-  .panel .more,.xlinks a,.card-link,.res h3 a,.site-foot .foot-col li a{text-shadow:none!important;transform:none!important}
+  .nav > a,.key a .lb,.index a .t,.regions li b,.sheet a span,.all-svc li a .lb,
+  .more,.xlinks a,.card-link,.res h3 a,.site-foot .foot-col li a{text-shadow:none!important;transform:none!important}
 }
 /* ---- end "lit label" hover ---- */
 
