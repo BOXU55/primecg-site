@@ -618,11 +618,95 @@ html.js .qform:not(.is-ready) ~ .q-off{display:block;animation:q-off 0s 1.5s bot
 /* while it waits the note takes no space either (it used to hold its own height, so the block below moved when the form arrived) */
 @keyframes q-off{from{visibility:hidden;height:0;margin:0;padding-top:0;padding-bottom:0;border-width:0;overflow:hidden}to{visibility:visible}}
 .snow-ask{margin:32px 0 0}
+/* services.html, demolition group: the snow note with the snow contract button under it, in the size of the group's own buttons (.cta-pair.ask) */
+.snow-note{margin-top:18px}
+/* the note keeps the size it had as a paragraph of the group body (.group-body > p) */
+.snow-note .note{margin:0;font-size:18px}
+.snow-note .snow-ask{margin:16px 0 0}
+.snow-note .btn{padding:16px 16px;gap:10px;font-size:13.5px;letter-spacing:.1em;white-space:nowrap}
+.snow-note .btn svg{width:18px;height:18px}
 .q-card .note{margin:0}
 .q-card .note a{color:var(--gold-l)}
 .qf-alt{margin-top:28px;padding-top:24px;border-top:1px solid var(--rule-d);display:flex;flex-direction:column;gap:16px}
 .qf-alt p:not(.phone){margin:0;font-size:15.5px;color:var(--muted-d)}
 .qf-alt p:not(.phone) a{color:var(--gold-l);text-underline-offset:3px}
+/* PHONES ONLY (the owner's decision): the quote form at the phone's own size, the one exception to the single desktop layout.
+   FIT (tools/build.py) gives <html> class pform and --pk on a phone only (a touch screen whose shortest side is under
+   600 px); --pk is the inverse of the page's scale there (about 3.4 on a 390 px phone in portrait). The form card then
+   takes the full width of the page, less a 12 px gutter, and is zoomed by --pk, so 1 px in the card is 1 px on the
+   phone's glass. The owner's numbers: one column, every piece of text in the card at least 16 px (the
+   fields 18 px: iOS zooms into a field whose text is under 16 px), every field, button, choice, service box and call
+   button at least 48 px high, the links inside sentences a 48 px tap area, nothing wider than the screen from 320 px
+   phones up. The heading, the lede and "What happens next" stay above it in the desktop style. Nothing here applies
+   on a computer or a tablet, nor on any other page. */
+html.pform .quote-hero .wrap{display:block;max-width:none;padding-left:0;padding-right:0}
+html.pform .q-intro{max-width:var(--wrap);margin:0 auto 64px;padding:28px var(--g) 0}
+html.pform .q-card{zoom:var(--pk);max-width:calc(var(--pw) - 24px);margin:0 12px;padding:24px 16px 22px}
+html.pform .qf-head{flex-wrap:wrap;gap:4px 16px;margin-bottom:22px}
+html.pform .qf-head .h3{font-size:24px}
+html.pform .qf-note,html.pform .q-card .note{font-size:16px}
+html.pform .fld{margin-bottom:24px}
+html.pform .fld>label,html.pform .fld>legend,html.pform .fld-in>label{margin-bottom:9px;font-size:16px}
+html.pform .fld-sub{display:block;margin:4px 0 0;font-size:16px}
+html.pform .fld input:not([type=radio]):not([type=checkbox]),html.pform .fld textarea{padding:14px;font-size:18px}
+html.pform .fld-or .fld-row{grid-template-columns:minmax(0,1fr);gap:0}
+html.pform .fld-or .or{margin:14px 0 12px;font-size:16px}
+/* Residential / Commercial: two options side by side, their capitals in 16 px with less spacing, so "Residential" fits a
+   320 px phone */
+html.pform .seg label{display:flex;align-items:center;justify-content:center;min-width:0;min-height:50px;padding:9px 5px;border:0;font-size:16px;letter-spacing:.02em}
+/* the gold tab exactly the size of an option: the labels have no (transparent) border here and the tab no -1px inset,
+   because under the card's zoom a 1 px border is rounded to whole screen pixels and the tab, a fraction taller or wider
+   than the option, would sit up to 2 px off after sliding one or two options */
+html.pform .seg input:checked~label:last-child::before{inset:0}
+/* the three-way rows (Best way to reach you, How soon?): the three choices one under the other, each a full-width row in
+   16 px ("WhatsApp or text" does not fit a third of a 320 px phone), and the gold tab slides down and up instead of
+   sideways, by one or two rows (the tab is exactly as tall as a row) */
+html.pform .seg3{flex-direction:column}
+html.pform .seg3 label{flex:1 1 auto;padding:9px 13px;white-space:normal;font-size:16px;line-height:1.25;letter-spacing:0}
+html.pform .seg3 input:first-child:checked~label:last-child::before{transform:translateY(-200%)}
+html.pform .seg3 input:nth-of-type(2):checked~label:last-child::before{transform:translateY(-100%)}
+/* the service chips: two to a row only where a name's longest word ("Waterproofing", about 108 px in 16 px) fits beside
+   the tick box with room to spare, that is a column of 156 px or more (phones about 380 px wide and up); one to a row on
+   narrower phones (320-375 px), and never more than two (landscape). overflow-wrap is a last resort (a fallback font) so
+   a name never runs past its chip. */
+html.pform .chips{grid-template-columns:repeat(auto-fit,minmax(max(156px,calc(50% - 5px)),1fr));gap:10px}
+html.pform .chips label{min-height:56px;padding:8px 8px;gap:8px;font-size:16px;line-height:20px;overflow-wrap:anywhere}
+html.pform .chips i{width:18px;height:18px}
+html.pform .chips i::after{left:5px;top:1.5px}
+html.pform .qf-hint-in{padding:12px 14px 13px;font-size:16px}
+html.pform .qf-hint-in li{padding-left:32px}
+html.pform .qf-hint-in li::before{top:2px;font-size:16px;line-height:1.4}
+html.pform .qf-hint-in .qf-hint-s{font-size:16px;letter-spacing:.08em}
+html.pform .err{font-size:16px}
+html.pform .err::before{width:22px;height:22px;margin-top:0;font-size:16px}
+/* the submit button: its words in 16 px with less spacing, so "Continue to email" stays on one line on a 320 px phone */
+html.pform .qf-submit{padding:20px 16px;gap:12px;font-size:16px;letter-spacing:.08em}
+html.pform .qf-submit svg{width:20px;height:20px}
+html.pform .qf-privacy{font-size:16px}
+html.pform .qf-status:not(:empty){padding:16px;font-size:16px}
+html.pform .qf-status .btn{padding:15px 12px;font-size:16px;letter-spacing:.08em}
+html.pform .qf-cut,html.pform .qf-status .qf-reach,html.pform .qf-sent dt{font-size:16px}
+html.pform .qf-sent div{grid-template-columns:minmax(0,1fr);gap:0}
+html.pform .qf-sent div + div{margin-top:6px}
+html.pform .qf-status .qf-next-h{font-size:16px;letter-spacing:.1em}
+html.pform .qf-next li::before{width:28px;font-size:16px}
+html.pform .qf-alt{margin-top:24px;padding-top:20px}
+html.pform .qf-alt p:not(.phone){font-size:16px}
+/* the phone line: the two call buttons at 49 px (48 or more on the glass whatever the rounding of the zoom) and the
+   number in 18 px with 8 px gaps, so they fit on one row on a 320 px phone (with a fallback font, the number and its
+   call button go under the WhatsApp button rather than past the card); "Call or WhatsApp" and the 24/7 badge, both
+   16 px, go under them where they do not fit beside (and may part) */
+html.pform .qf-alt .phone .pl,html.pform .qf-alt .phone .tel{gap:8px}
+html.pform .qf-alt .phone .pl{flex-wrap:wrap}
+html.pform .qf-alt .phone .ic{width:49px;height:49px}
+html.pform .qf-alt .phone .tel{font-size:18px}
+html.pform .qf-alt .phone .lb247{flex-wrap:wrap;gap:8px 14px;white-space:normal}
+html.pform .qf-alt .phone .lbl{font-size:16px;letter-spacing:.08em}
+html.pform .qf-alt .phone .h247{font-size:16px}
+/* the links inside sentences (Privacy, the email address, the links in the panels after a submit and in the note shown
+   when the form cannot load): a tap area of about 49 px (16 px text), from vertical padding, which an inline box adds
+   without moving any text */
+html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-status a:not(.btn),html.pform .q-card .note a{padding:15px 0}
 
 /* footer (owner-approved design): three link columns (services, service area, company) and, on the right, the brand
    block: framed logo, one line about us, email, phone, all right-aligned. No card. Headings and the logo frame share one top line. */
