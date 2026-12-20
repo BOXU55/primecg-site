@@ -1,0 +1,103 @@
+/* PRIME CONSTRUCTION GROUP: Our Work pages, the home page's Reviews section and the PREVIEW bar (stage 4).
+   Loaded only by the pages that use it (tools/work.py adds the link): work.html, work/<slug>.html, the home page when it
+   has reviews, and every page of a PREVIEW build. site.css is unchanged by stage 4. Same tokens and type as site.css. */
+
+/* ---- PREVIEW build only: the bar at the top of every page ---- */
+.wk-preview{position:relative;z-index:6;padding:11px 16px;text-align:center;color:#fff;font:500 14.5px/1.4 var(--sans);letter-spacing:.04em;
+  background:repeating-linear-gradient(135deg,#B42B32 0 22px,#9E242A 22px 44px);border-bottom:1px solid #5E1418}
+.wk-preview b{font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-right:6px}
+
+/* "Sample project, not real work" / "Sample review, not a real customer" (PREVIEW samples only) */
+.wk-sample{display:inline-block;margin:0 0 16px;padding:5px 10px;border:1px dashed currentColor;border-radius:2px;
+  font:600 11.5px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#A3262D;background:rgba(196,51,58,.06)}
+.dark .wk-sample{color:#F4A6AA;background:rgba(196,51,58,.14)}
+.page-hero .wk-sample{display:table;margin:-6px 0 22px}
+
+/* ---- work.html: one card per project ---- */
+.wk-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.wk-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--rule-l);box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 24px 44px -34px rgba(22,21,23,.45)}
+.wk-img{display:block;line-height:0;overflow:hidden;background:#D9D4CB}
+.wk-img img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.wk-body{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:28px 30px 32px}
+.wk-body .h3{margin:0 0 18px;font-size:24px}
+.wk-body .h3 a{text-decoration:none}
+.wk-body .h3 a:hover{color:var(--gold-t)}
+.wk-facts{width:100%;margin:0 0 24px;border-top:1px solid var(--rule-l)}
+.wk-facts > div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--rule-l)}
+.wk-facts dt{font:600 11.5px/1.9 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-t)}
+.wk-facts dd{margin:0;font-size:15.5px;line-height:1.55}
+@media (prefers-reduced-motion:no-preference){.wk-img img{transition:transform .5s cubic-bezier(.2,.7,.3,1)}.wk-card:hover .wk-img img{transform:scale(1.03)}}
+
+/* ---- work/<slug>.html ---- */
+.wk-hero .h1{font-size:52px;max-width:none}
+.wk-hero .facts{margin:0}
+.wk-hero .facts a{color:var(--on-dark);text-underline-offset:3px;text-decoration-color:rgba(222,175,111,.5)}
+.wk-hero .facts a:hover{color:var(--gold-l);text-decoration-color:currentColor}
+html:not(.js) .wk-how{display:none}
+.wk-ba{display:grid;gap:56px}
+.wk-ph-h{margin:72px 0 28px}
+.wk-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.wk-photos figure{margin:0}
+.wk-photos img{width:100%;height:auto;background:#D9D4CB}
+.wk-photos figcaption,.ba figcaption{margin-top:12px;font-size:15.5px;color:var(--muted)}
+
+/* ---- before/after slider (markup: tools/work.py; script: assets/work.js) ----
+   Without the script (JavaScript off, or work.js not loaded) the two photos sit one above the other, each under its
+   caption ("Before", "After"); the range input stays hidden. work.js adds .ba-on: the photos are stacked in one frame,
+   the after photo is cut at --ba (0-100 %) from the left, and the range input (keyboard, screen readers) and a drag
+   anywhere on the photo (mouse, pen, touch) move the cut. */
+.ba{margin:0}
+.ba-img{position:relative;margin:0 0 24px;line-height:0;background:#D9D4CB}
+.ba-img img{width:100%;height:auto;-webkit-user-drag:none;user-select:none}
+.ba-tag{display:block;margin:0;padding:12px 0;line-height:1;font:600 12.5px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);background:var(--off)}
+.ba-on .ba-stage{position:relative;overflow:hidden;aspect-ratio:var(--ar);background:#D9D4CB;touch-action:pan-y;cursor:ew-resize;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.ba-on .ba-img{position:absolute;inset:0;margin:0}
+.ba-on .ba-img img{width:100%;height:100%;object-fit:cover}
+.ba-on .ba-a{clip-path:inset(0 0 0 var(--ba))}
+.ba-on .ba-tag{position:absolute;top:18px;z-index:2;padding:9px 13px;background:rgba(22,21,23,.78);color:var(--gold-l);border:1px solid rgba(222,175,111,.38);border-radius:2px;pointer-events:none}
+.ba-on .ba-b .ba-tag{left:18px}
+.ba-on .ba-a .ba-tag{right:18px}
+/* the range input covers the photo but takes no pointer: work.js moves it from a drag; it keeps the keyboard focus */
+.ba-range{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;pointer-events:none;-webkit-appearance:none;appearance:none}
+.ba-handle{position:absolute;top:0;bottom:0;left:var(--ba);z-index:3;width:0;pointer-events:none}
+.ba:not(.ba-on) .ba-handle{display:none}
+.ba-handle::before{content:"";position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:var(--gold-l);box-shadow:0 0 0 1px rgba(22,21,23,.35),0 0 18px rgba(0,0,0,.35)}
+/* the knob: the site's dark 3D surface with a brass edge and two arrows; larger on touch screens, where the 1320 px page is
+   shown at about 0.3 (120 px is about 35 px on a phone's glass; the whole photo is a drag area anyway) */
+.ba-handle::after{content:"";position:absolute;top:50%;left:0;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;
+  border:2px solid var(--gold-l);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 24px -8px rgba(0,0,0,.7);
+  background:no-repeat center/62% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23DEAF6F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E"),
+    linear-gradient(180deg,#3A383D 0%,#252427 55%,#1B1A1D 100%)}
+@media (pointer:coarse){.ba-handle::after{width:120px;height:120px;border-width:4px}.ba-handle::before{left:-3px;width:6px}.ba-on .ba-tag{top:24px;padding:16px 20px;font-size:26px}.ba-on .ba-b .ba-tag{left:24px}.ba-on .ba-a .ba-tag{right:24px}}
+.ba-range:focus-visible ~ .ba-handle::after{outline:3px solid var(--gold-l);outline-offset:5px}
+.ba-on .ba-stage:hover .ba-handle::after{border-color:#F3D7AE}
+@media (prefers-reduced-motion:no-preference){
+  .ba-on:not(.ba-drag) .ba-a{transition:clip-path .22s cubic-bezier(.2,.7,.3,1)}
+  .ba-on:not(.ba-drag) .ba-handle{transition:left .22s cubic-bezier(.2,.7,.3,1)}
+}
+.ba-on figcaption{margin-top:14px}
+
+/* ---- home page: Reviews (only when content/reviews.json has reviews) ---- */
+.wk-rev{padding:96px 0}
+.wk-rev-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:36px}
+.wk-rev-head .eyebrow{margin-bottom:14px}
+.wk-rev-head .h3{font-size:30px}
+.wk-rev-head .more{margin:0}
+.wk-rev-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+.wk-rev-list li:only-child{max-width:760px}
+.wk-rev-list figure{display:flex;flex-direction:column;align-items:flex-start;height:100%;margin:0;padding:34px 36px 30px;background:var(--off);border:1px solid var(--rule-l)}
+.wk-rev-list blockquote{position:relative;flex:1;margin:0 0 22px;padding-top:30px}
+.wk-rev-list blockquote::before{content:"\201C";position:absolute;top:-8px;left:-2px;font:400 64px/1 var(--serif);color:var(--paper-accent);opacity:.75}
+.wk-rev-list blockquote p{margin:0;font-size:17px;line-height:1.65;color:var(--ink)}
+.wk-rev-list figcaption{width:100%;padding-top:16px;border-top:1px solid var(--rule-l);font-size:15px;line-height:1.5}
+.wk-rev-list figcaption b{font-weight:600}
+.wk-rev-list figcaption span{display:block;color:var(--muted)}
+
+@media print{
+  .wk-preview{background:#fff!important;color:#000!important;border:2px solid #000}
+  .ba-handle,.ba-range,.ba-on .ba-tag{display:none!important}
+  .ba-on .ba-stage{aspect-ratio:auto}
+  .ba-on .ba-img{position:static;margin:0 0 16px}
+  .ba-on .ba-a{clip-path:none}
+}

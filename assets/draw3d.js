@@ -9,9 +9,11 @@
   var probe = doc.createElement('canvas');
   if (!probe.getContext || !probe.getContext('2d')) return;
 
-  var TAU = Math.PI * 2, ASPECT = 470 / 720, OMEGA = TAU / 52;
-  /* the turntable makes TURNS automatic turns, then brakes over the last BRAKE radians to rest at the opening view */
-  var TURNS = 2, BRAKE = 0.2;
+  var TAU = Math.PI * 2, ASPECT = 470 / 720;
+  /* the opening turn: when a drawing first shows (and after a switch of model) it turns once by SWEEP radians over
+     TURN_T seconds into the opening view, easing to a stop there, and then stays still until the visitor moves it, so
+     it never moves by itself for more than 5 s (WCAG 2.2.2). Under reduced motion it does not turn at all. */
+  var SWEEP = TAU / 3, TURN_T = 5;
   /* steering: a part that is pointed at (a key row or a pin) for DWELL ms with the pointer still, or for HOLD ms while
      the pointer keeps moving over it, or that is focused, turns to face the visitor, the short way. It does not turn
      when it is within FACE radians of its best view already, or when its best view would not show more of it (the
@@ -26,10 +28,9 @@
   function reduced() { return !!(mq && mq.matches); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
-  function easeOut(t) { t = clamp(t, 0, 1); return 1 - (1 - t) * (1 - t) * (1 - t); }
-  /* speed factor over the braking zone (x = distance left / BRAKE): 1 with zero slope and curvature where the zone
-     starts, (3x)^(2/3) near the end, so speed and deceleration reach 0 together at the rest view (no snap, no overshoot) */
-  function brake(x) { return x >= 1 ? 1 : x <= 0 ? 0 : Math.pow(easeOut(x), 2 / 3); }
+  /* the opening turn's progress (0 to 1) at time fraction s: starts at rest, quickest a third of the way, then eases
+     out so speed and deceleration reach 0 together at the opening view (no snap, no overshoot) */
+  function swing(s) { s = clamp(s, 0, 1); var u = 1 - s; return 1 - u * u * u * (1 + 3 * s); }
   /* angle in [-PI, PI): the short way round */
   function wrap(a) { a = (a + Math.PI) % TAU; return (a < 0 ? a + TAU : a) - Math.PI; }
   /* a steer of d radians over T seconds, starting at speed v: d*E(s) + v*T*G(s) with s = t / T. E starts at rest, is
@@ -705,7 +706,22 @@
     insts.forEach(function (I) { if (I.active() && I.frame(now, dt)) more = true; });
     /* (a pin entered during the frame has kicked already) */
     if (more) { if (!raf) raf = requestAnimationFrame(tick); }
-    else lastT = 0;
+    else { lastT = 0; if (!pre) { pre = 1; idle(prebuild); } }
+  }
+  /* a figure with a model switch (the home page): once the loop first goes idle (the drawing shown is drawn in and
+     still, or, when the figure is off screen at load, at once, before either model is seen), the models not built yet
+     are built and prepared ahead, a step per idle moment, so the first tap on the other model's button only draws it.
+     A model built here is the one its stage takes later (model() keeps it). */
+  var pre = 0;
+  function idle(fn) { if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 2000 }); else setTimeout(fn, 300); }
+  function prebuild() {
+    for (var i = 0; i < insts.length; i++) {
+      var I = insts[i], M = CACHE[I.name];
+      if (I.M || !BUILD[I.name] || (M && M.ready)) continue;
+      if (!M) model(I.name); else M.prep(4);
+      idle(prebuild);
+      return;
+    }
   }
 
   function Inst(fig, stage) {
@@ -739,8 +755,9 @@
       if (e.button) return;
       drag = { x: e.clientX, t: performance.now(), v: 0 };
       I.drag = true;
-      /* the hand wins: a drag ends any steer at once (the trace of a part waiting for its turn plays where it is) */
-      I.st = null; I.sr = 0; I.pend = null;
+      /* the hand wins: a drag ends any steer at once (the trace of a part waiting for its turn plays where it is), and
+         the opening turn for good, where it is */
+      I.st = null; I.sr = 0; I.pend = null; I.settle();
       if (I.trWait) { I.trWait = false; I.tracing = true; }
       try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       cv.classList.add('is-drag');
@@ -760,7 +777,6 @@
     function end() {
       if (!drag) return;
       I.vel = reduced() ? 0 : clamp(performance.now() - drag.t > 120 ? 0 : drag.v, -2.5, 2.5);
-      I.vf = I.vel; /* the fling: like the drag itself, it does not count as automatic rotation */
       drag = null; I.drag = false;
       cv.classList.remove('is-drag');
       kick();
@@ -783,17 +799,17 @@
   var IP = Inst.prototype;
   IP.restart = function () {
     var M = this.M || null;
-    this.t0 = null; this.sw = 0;
+    this.t0 = null;
     this.yaw = M ? M.cfg.yaw : 0.5;
-    this.vel = OMEGA;
-    /* todo: automatic rotation still owed before the rest; vf: the part of vel that is a drag's fling; rest: stopped for good */
-    this.todo = TURNS * TAU; this.vf = 0; this.rest = false;
+    /* vel: a drag's fling (it dies away with friction); ap: the opening turn's progress (0 to 1, see ryaw); ar: its pace
+       (1, or 0 while a part is lit); rest: the opening turn is over (or never ran: reduced motion) */
+    this.vel = 0; this.ap = 0; this.ar = 1; this.rest = reduced();
     this.pend = this.st = null; this.sr = 0; this.trWait = this.tracing = false; this.tp.fill(1);
     if (this.hl && !reduced()) { this.tp[this.hl] = 0; this.queue(); }
     this.dirty = true;
   };
-  /* pointing (mouse) or keyboard focus on a pin or a key row lights its part (and pauses the turntable) at once, as
-     before; the steer and the trace follow DWELL ms later (see decide) */
+  /* pointing (mouse) or keyboard focus on a pin or a key row lights its part (and pauses the opening turn) at once,
+     as before; the steer and the trace follow DWELL ms later (see decide) */
   IP.bind = function (el, n, pin) {
     var I = this;
     this.els.push([el, n]);
@@ -851,18 +867,20 @@
     this.pend = { n: this.hl, t: now, t0: now, x: e ? e.clientX : null, y: e ? e.clientY : null };
     kick();
   };
-  /* the yaw the visitor sees (the opening swing included) */
-  IP.ryaw = function () { return this.yaw - (reduced() ? 0 : 0.6 * (1 - easeOut(this.sw / 2.6))); };
+  /* the yaw the visitor sees: the model's own, less what the opening turn still has to go */
+  IP.ryaw = function () { return this.yaw - (this.rest || reduced() ? 0 : SWEEP * (1 - swing(this.ap))); };
+  /* end the opening turn where it is now (a drag): the view does not jump */
+  IP.settle = function () { if (!this.rest) { this.yaw = this.ryaw(); this.ap = 1; this.rest = true; } };
   IP.steerVel = function () {
     var S = this.st, s;
     if (!S) return 0;
     s = Math.min(1, S.t / S.T);
     return (S.d * stEd(s) + S.v * S.T * stGd(s)) / S.T;
   };
-  /* turn by d radians, taking over the model's present speed (a steer, its coast, the turntable or a fling) */
+  /* turn by d radians, taking over the model's present speed (a steer, its coast or a fling) */
   IP.steerTo = function (d) {
     var v = this.steerVel() + this.sr + this.vel;
-    this.vel = this.vf = this.sr = 0;
+    this.vel = this.sr = 0;
     this.st = { d: d, v: v, T: 0.5 + 0.4 * Math.abs(d) / Math.PI, t: 0, p: 0 };
   };
   /* a steer let go of coasts out; offscreen (or in a hidden tab) it is dropped instead, so the model does not glide by
@@ -941,13 +959,12 @@
     for (i = 0; i < ord.length; i++) this.P[ord[i]] = smooth((t - 0.2 - i * 0.16) / 0.75);
     this.P[9] = this.P[ord[ord.length - 1]];
     var drawing = t < 0.2 + ord.length * 0.16 + 0.8;
-    /* turntable: slow round the opening 3/4 view, quicker round the back; stops while a part is highlighted.
-       It makes TURNS automatic turns from the opening view (a drag and its fling do not count; it does not turn while
-       paused by a highlight, offscreen or in a hidden tab), then brakes to rest exactly at the opening view, in the
-       turning direction. At rest it never turns by itself again: a drag's fling dies away with friction.
-       Steering (pointing at a part, see decide) moves the model on top of this and is never counted as automatic
-       rotation: before the rest the turntable stays paused while the part is lit and then carries on from wherever the
-       steer left the model; at rest the model stays where the steer left it. Under reduced motion nothing steers. */
+    /* the opening turn (see SWEEP and ryaw): it pauses while a part is lit (offscreen or in a hidden tab no frame runs,
+       so it waits there too) and goes on when the part is let go; a drag ends it where it is (see settle). Once over,
+       the model never turns by itself again: a drag's fling dies away with friction.
+       Steering (pointing at a part, see decide) moves the model on top of this: during the opening turn the turn stays
+       paused while the part is lit and then carries on from wherever the steer left the model; at rest the model stays
+       where the steer left it. Under reduced motion nothing turns by itself and nothing steers. */
     if (!rm) {
       if (this.pend && !this.drag && (now - this.pend.t >= DWELL || now - this.pend.t0 >= HOLD)) this.decide();
       if (this.st && !this.drag) {
@@ -966,34 +983,17 @@
       if (this.tracing && (this.tp[this.hl] = Math.min(1, this.tp[this.hl] + dt / TRACE)) >= 1) this.tracing = false;
     }
     if (!rm && !this.drag) {
-      if (this.rest) {
-        if (this.vel) {
-          this.vel *= Math.exp(-dt / (this.hl ? 0.07 : 0.7));
-          if (Math.abs(this.vel) < 0.004) this.vel = 0;
-          this.yaw += this.vel * dt;
-        }
-      } else {
-        var c0 = M.cfg.yaw, sn = Math.sin((this.yaw - c0) / 2), nat = OMEGA * (0.4 + 1.6 * sn * sn);
-        /* rest view: the first opening view at least `todo` ahead; d: rotation left to it */
-        var d = c0 + TAU * Math.ceil((this.yaw + this.todo - c0) / TAU - 1e-9) - this.yaw, bk = brake(d / BRAKE);
-        /* in the braking zone the speed follows nat * bk, with a lag that shrinks to nothing at the end */
-        var k = 1 - Math.exp(-dt / (this.hl ? 0.07 : 0.7 * Math.max(bk, 0.03)));
-        this.vel += ((this.hl ? 0 : nat * bk) - this.vel) * k;
-        this.vf -= this.vf * k;
-        if (d < BRAKE) {
-          var cap = 1.5 * nat * bk;
-          /* a fling too fast to stop smoothly here: go round once more */
-          if (this.vel > cap + 0.1 * OMEGA) { this.todo = Math.max(this.todo, d + 1e-3); d += TAU; }
-          else if (this.vel > cap) { this.vel = cap; this.vf = 0; }
-        }
-        if (this.vel * dt >= d) {
-          /* arrived (the last step is at most about 1e-5 rad, far below a pixel): rest at the opening view itself */
-          this.yaw = c0; this.vel = this.vf = this.todo = 0; this.rest = true;
-        } else {
-          this.yaw += this.vel * dt;
-          this.todo = Math.max(0, this.todo - (this.vel - this.vf) * dt);
-        }
-        if (!this.hl) this.sw += dt;
+      if (!this.rest) {
+        /* the pace eases to 0 at once (0.07 s) for a lit part, and back to 1 over about half a second */
+        this.ar += ((this.hl ? 0 : 1) - this.ar) * (1 - Math.exp(-dt / (this.hl ? 0.07 : 0.5)));
+        if (this.hl && this.ar < 0.002) this.ar = 0;
+        /* arrived: rest at the opening view itself (ryaw adds nothing once rest is set) */
+        if ((this.ap += this.ar * dt / TURN_T) >= 1) { this.ap = 1; this.rest = true; }
+      }
+      if (this.vel) {
+        this.vel *= Math.exp(-dt / (this.hl ? 0.07 : 0.7));
+        if (Math.abs(this.vel) < 0.004) this.vel = 0;
+        this.yaw += this.vel * dt;
       }
     }
     if (rm && !this.drag) this.vel = 0;

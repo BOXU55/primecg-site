@@ -284,6 +284,8 @@ h1,h2,h3{margin:0;font-weight:400}
 
 /* area */
 .area-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:86.4px;align-items:center}
+/* home page: the map card's top in line with the top of the heading block beside it (final batch, A11) */
+.sec .area-grid{align-items:start}
 .area{width:100%;height:auto}
 .area .water path{fill:rgba(184,146,94,.07);stroke:rgba(184,146,94,.35);stroke-width:.8}
 .area .rings circle{fill:none;stroke:rgba(184,146,94,.4);stroke-width:.8;stroke-dasharray:3 5}
@@ -292,10 +294,11 @@ h1,h2,h3{margin:0;font-weight:400}
 .area .rlab text{fill:var(--gold);font:600 12px var(--sans);letter-spacing:.06em}
 .area .rlab .o{fill:var(--gold-l)}
 .area .pts circle{fill:var(--gold-l)}
-.area .clab text{fill:var(--on-dark);font:500 12.5px var(--sans)}
+/* City names 15 px, Toronto 17 px (up from 12.5 and 15): the label offsets in tools/areamap.py are set for these sizes. */
+.area .clab text{fill:var(--on-dark);font:500 15px var(--sans)}
 .area .home circle{fill:var(--gold-l)}
 .area .home .halo{fill:none;stroke:var(--gold-l);stroke-width:1}
-.area .home text{fill:#fff;font:600 15px var(--sans);letter-spacing:.03em}
+.area .home text{fill:#fff;font:600 17px var(--sans);letter-spacing:.03em}
 /* The 200 km radius grows out of Toronto (tools/map.js, inlined after each map, runs the animations). Until the sweep
    starts only Toronto shows: <html> has class js before first paint (FIT script) and the map keeps class sw until the
    script removes it, at the start of the sweep or at once when it cannot run. Screen only and only when motion is
@@ -315,7 +318,8 @@ h1,h2,h3{margin:0;font-weight:400}
 .area.rg .pts circle{stroke:transparent}
 .area.rg-hl .pts circle{fill-opacity:.3}
 .area.rg-hl .pts circle.rg-on{fill:#F7D9A8;fill-opacity:1;transform:scale(1.5)}
-.area.rg-hl .clab text{fill-opacity:.42}
+/* dimmed names keep 5.2:1 on the map (on-dark at .55 over charcoal); the lit ones, white, stand 3.5:1 above them */
+.area.rg-hl .clab text{fill-opacity:.55}
 .area.rg-hl .clab text.rg-on{fill:#fff;fill-opacity:1}
 @media (prefers-reduced-motion:no-preference){.area .pts circle{transition:fill .2s,fill-opacity .2s,transform .2s}.area .clab text{transition:fill .2s,fill-opacity .2s}}
 .area-cap{margin:14px 0 0;font-size:13px;color:var(--muted);text-align:center}
@@ -494,12 +498,14 @@ h1,h2,h3{margin:0;font-weight:400}
 .err{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;font-size:14px;line-height:1.35;color:#F5A5A9}
 .err::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-top:1px;border-radius:50%;background:#F08A8F;color:var(--charcoal);font:700 11px/1 var(--sans)}
 /* property type: segmented control in the style of the home Residential / Commercial switch */
-.seg{display:flex;isolation:isolate;padding:4px;border:1px solid rgba(222,175,111,.64);border-radius:4px;background:rgba(255,255,255,.05);
+/* final batch (A11): the three kinds of choice (property type, the three-way rows, the service chips) share one style:
+   46 px high, the same gold border, radius, glass and shadow, and names in 600 13px/16px sentence case */
+.seg{display:flex;isolation:isolate;padding:4px;border:1px solid rgba(222,175,111,.64);border-radius:3px;background:rgba(255,255,255,.055);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.3)}
 .seg-f.is-bad .seg{border-color:#F08A8F}
 .seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
-.seg label{position:relative;flex:1 1 0;margin:0;padding:12px 16px;border:1px solid transparent;border-radius:2px;text-align:center;cursor:pointer;
-  font:600 12px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--on-dark)}
+.seg label{position:relative;flex:1 1 0;margin:0;padding:9px 11px;border:1px solid transparent;border-radius:2px;text-align:center;cursor:pointer;
+  font:600 13px/16px var(--sans);letter-spacing:.01em;color:var(--on-dark)}
 .seg label:hover{color:var(--gold-l);background:rgba(255,255,255,.06)}
 .seg input:checked+label{color:var(--charcoal);background:none}
 /* the 3D gold tab slides to the chosen option, as the .d3-switch thumb does (assets/draw3d.css). It is the last label's
@@ -524,7 +530,7 @@ h1,h2,h3{margin:0;font-weight:400}
 /* the optional three-way rows (Best way to reach you, How soon?): the same control and gold tab with three equal options,
    in sentence case so the longest choice fits on one line. The tab is the third label's ::before, moved one or two
    option widths left for the second or first choice. Nothing is chosen at first, so there is no tab until a choice. */
-.seg3 label{min-width:0;padding:12px 6px;white-space:nowrap;font-size:12px;letter-spacing:.02em;text-transform:none}
+.seg3 label{min-width:0;padding:9px 6px;white-space:nowrap}
 .seg3 input:first-child:checked~label:last-child::before{transform:translateX(-200%)}
 .seg3 input:nth-of-type(2):checked~label:last-child::before{transform:translateX(-100%)}
 /* phone or email: one legend for the pair, "or" between the two fields, one message under both when both are empty */
@@ -653,9 +659,9 @@ html.pform .fld-sub{display:block;margin:4px 0 0;font-size:16px}
 html.pform .fld input:not([type=radio]):not([type=checkbox]),html.pform .fld textarea{padding:14px;font-size:18px}
 html.pform .fld-or .fld-row{grid-template-columns:minmax(0,1fr);gap:0}
 html.pform .fld-or .or{margin:14px 0 12px;font-size:16px}
-/* Residential / Commercial: two options side by side, their capitals in 16 px with less spacing, so "Residential" fits a
-   320 px phone */
-html.pform .seg label{display:flex;align-items:center;justify-content:center;min-width:0;min-height:50px;padding:9px 5px;border:0;font-size:16px;letter-spacing:.02em}
+/* Residential / Commercial: two options side by side, in 16 px, so "Residential" fits a 320 px phone (sentence case and
+   letter spacing as the chips and the three-way rows, final batch) */
+html.pform .seg label{display:flex;align-items:center;justify-content:center;min-width:0;min-height:50px;padding:9px 5px;border:0;font-size:16px;line-height:1.2}
 /* the gold tab exactly the size of an option: the labels have no (transparent) border here and the tab no -1px inset,
    because under the card's zoom a 1 px border is rounded to whole screen pixels and the tab, a fraction taller or wider
    than the option, would sit up to 2 px off after sliding one or two options */
@@ -664,7 +670,7 @@ html.pform .seg input:checked~label:last-child::before{inset:0}
    16 px ("WhatsApp or text" does not fit a third of a 320 px phone), and the gold tab slides down and up instead of
    sideways, by one or two rows (the tab is exactly as tall as a row) */
 html.pform .seg3{flex-direction:column}
-html.pform .seg3 label{flex:1 1 auto;padding:9px 13px;white-space:normal;font-size:16px;line-height:1.25;letter-spacing:0}
+html.pform .seg3 label{flex:1 1 auto;padding:9px 13px;white-space:normal;font-size:16px;line-height:1.25}
 html.pform .seg3 input:first-child:checked~label:last-child::before{transform:translateY(-200%)}
 html.pform .seg3 input:nth-of-type(2):checked~label:last-child::before{transform:translateY(-100%)}
 /* the service chips: two to a row only where a name's longest word ("Waterproofing", about 108 px in 16 px) fits beside
@@ -713,11 +719,13 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
 /* footer (owner-approved design): three link columns (services, service area, company) and, on the right, the brand
    block: framed logo, one line about us, email, phone, all right-aligned. No card. Headings and the logo frame share one top line. */
 .site-foot{border-top:1px solid var(--rule-d);padding:64px 0 32px;font-size:15px}
-.foot-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr) 312px;gap:0 48px;align-items:start}
-.site-foot h2{font:600 12px/16px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 12px;padding-bottom:14px;border-bottom:1px solid var(--rule-d)}
+/* the three link columns are equal (224 px at 1320), so the rules under their headings, each the full column width, are
+   equal too and as long as the longest link (final batch, A11; the links never wrap) */
+.foot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 312px;gap:0 48px;align-items:start}
+.site-foot .foot-h{font:600 12px/16px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 12px;padding-bottom:14px;border-bottom:1px solid var(--rule-d)}
 .site-foot ul{margin:0;padding:0;list-style:none}
 .site-foot li{margin:0}
-.site-foot li a{display:inline-block;padding:4px 0;line-height:24px}
+.site-foot li a{display:inline-block;padding:4px 0;line-height:24px;white-space:nowrap}
 .site-foot a{text-decoration:none;color:var(--on-dark)}
 .site-foot a:hover{color:var(--gold-l);text-decoration:underline;text-underline-offset:3px}
 /* the calls to action in the lists: gold, with the site's arrow */
@@ -764,7 +772,7 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
 .ac-links{display:flex;flex-wrap:wrap;gap:10px 28px;margin:26px 0 0;padding-top:20px;border-top:1px solid var(--rule-d);font-size:15px}
 .about-prose p{font-size:18px}
 .about-prose p:last-child{margin-bottom:0}
-/* About, "Who we are": each row names a page and links to it (home page: owner's plan, 2026-12-19, says each thing once) */
+/* About, "Who we are": each row names a page and links to it (home page: owner's plan, says each thing once) */
 .about-more .more{margin-top:14px}
 .about-hero .h1{font-size:52px}
 /* services hero: the count word "Twenty-two" is long; at 50px the H1 sets as three even lines instead of five ragged ones */
@@ -928,3 +936,36 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
 @keyframes mp-in{from{opacity:0;transform:translateY(4px)}}
 /* a services side column is sticky, which makes it a layer of its own under everything that follows it in the page; while it holds the card it is lifted above that */
 .group-side.has-mail-pop{z-index:30}
+
+/* ===== FAQ (faq.html, final batch) =====
+   Twelve questions as native <details>/<summary>, all closed, no script. Rows ruled like the site's numbered lists:
+   gold number, the question in Cinzel, a plus that turns into a minus when open. The answer lines up with the question
+   and keeps the reading width of the site's prose. contact.html links here under its five steps (.faq-link). */
+.faq-sec{padding:96px 0 112px}
+.faq{max-width:1000px;border-top:1px solid var(--rule)}
+.faq-i{border-bottom:1px solid var(--rule)}
+.faq-i summary{display:grid;grid-template-columns:64px minmax(0,1fr) 22px;align-items:center;gap:0 18px;padding:26px 6px 26px 0;
+  cursor:pointer;list-style:none;color:var(--ink)}
+.faq-i summary::-webkit-details-marker{display:none}
+.faq-i summary::marker{content:""}
+.faq-n{font:400 26px/1 var(--serif);color:var(--accent)}
+.faq-q{font:500 23px/1.3 var(--serif);text-wrap:balance}
+.faq-i summary i{position:relative;width:18px;height:18px;justify-self:end}
+.faq-i summary i::before,.faq-i summary i::after{content:"";position:absolute;left:0;top:8px;width:18px;height:2px;background:var(--accent)}
+.faq-i summary i::after{transform:rotate(90deg)}
+.faq-i[open] summary i::after{transform:none}
+.faq-i summary:hover .faq-q{color:var(--gold-t)}
+.faq-i summary:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+@media (prefers-reduced-motion:no-preference){.faq-i summary i::after{transition:transform .2s}.faq-i summary .faq-q{transition:color .2s}}
+.faq-a{padding:0 46px 30px 82px}
+.faq-a > *{max-width:46em;margin:0}
+.faq-a p{color:var(--muted-l);font-size:17px}
+.faq-a > * + *{margin-top:20px}
+.faq-a p:not(.phone) a:not(.mail-link){color:var(--gold-t);text-decoration:underline;text-underline-offset:3px}
+.faq-a p:not(.phone) a:not(.mail-link):hover{color:var(--ink)}
+.faq-a .mail-link{color:var(--ink)}
+/* the phone line (items 6 and 12) on its own dark plate, as it is drawn everywhere else (white number, gold 24/7 badge) */
+.faq-a p.phone{display:inline-flex;padding:10px 20px 10px 10px;border:1px solid var(--rule-d);border-radius:999px;background:var(--charcoal);color:var(--on-dark);--muted:var(--muted-d)}
+.faq-link{margin:30px 0 0;color:var(--muted)}
+.faq-link a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+/* ===== end FAQ ===== */

@@ -100,11 +100,15 @@
   // Residential is chosen the "Snow removal (commercial)" chip is unticked and disabled (dimmed in site.css; its name says
   // why). Commercial or no type chosen: it can be ticked. Run before the hint is matched to the ticks, at the start,
   // on every change of type and after Back or a reload.
-  var snowB = form.querySelector('input[name="service"][data-slug="snow"]');
+  // A tick that Residential took away (ticked by the visitor or by ?service=snow) is remembered (snowWas) and put back
+  // when Commercial is chosen again, so a mis-tap on Residential does not lose it; collect() never sends it with
+  // Residential.
+  var snowB = form.querySelector('input[name="service"][data-slug="snow"]'), snowWas = false;
   function syncSnow() {
     if (!snowB) return;
     var res = typeValue() === 'Residential';
-    if (res) snowB.checked = false;
+    if (res) { if (snowB.checked) snowWas = true; snowB.checked = false; }
+    else if (snowB.disabled && snowWas) { snowB.checked = true; snowWas = false; }
     snowB.disabled = res;
   }
   for (k = 0; k < radios.length; k++) radios[k].addEventListener('change', function () { syncSnow(); syncHint(true); });
