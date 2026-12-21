@@ -6,9 +6,15 @@
      info@primecg.ca. When Web3Forms confirms, the form is replaced by a "Request received" panel. When it does not (an
      error answer, no network, no answer within SEND_TIMEOUT), the email-app path above takes over with the same details,
      so a request is never lost without the visitor knowing.
+   Spam traps (both modes; audit A9, the owner's choice): a filled honeypot (#q-hpx, off screen), a ticked Web3Forms botcheck
+   (key set) or a submit less than TRAP_MS after this script started is taken for a bot. Nothing is sent and no email app
+   opens; the "could not be sent" panel shows the email address and the phone number, never a success, so a real person
+   caught by mistake knows and can still reach us. No cookie or storage is used for it.
    Nothing typed into the form is ever written to the console or stored. */
 (function () {
   'use strict';
+  // the time trap's start: when this script started (performance.now(), counted from the page's own start; nothing stored)
+  var T0 = now(), TRAP_MS = 3000;  // now() is declared below (hoisted)
   var form = document.getElementById('qform');
   if (!form) return;
 
@@ -30,7 +36,10 @@
     // the visitor's own action, and the browser may then not open it; so these leads do not say that it is open.
     notSent: ['Your request could not be sent from this page. If your email app opened with your details, press Send there. If it did not, use the button below.',
       'Your request could not be sent from this page. If your email app opened with your details, copy your full message into the email (see below) before you press Send there. If it did not, use the button below.'],
-    sending: 'Sending…'
+    sending: 'Sending…',
+    // screen readers only (audit A4), in the hidden live region #q-live
+    sendingLive: 'Sending your request…',
+    snowOff: 'Snow removal is for commercial properties only, so it was unticked.'
   };
   // Chrome and Edge on Windows do not pass a mailto link longer than 2,048 characters to the mail app, so the link stays under that
   var MAX_HREF = 2000;
@@ -48,7 +57,15 @@
   // the service tick boxes, in the order of the service list (FORM_SERVICES in tools/build.py): several can be ticked, or none
   var svcB = form.querySelectorAll('input[name="service"]');
   var typeBox = form.querySelector('.seg-f');
-  var hp = $('q-website'), bot = $('q-botcheck'), status = $('q-status'), hint = $('q-hint');
+  var hp = $('q-hpx'), bot = $('q-botcheck'), status = $('q-status'), hint = $('q-hint');
+  // the hidden polite live region under the form (audit A4); missing on a quote.html cached from before it, then nothing is said
+  var live = $('q-live'), sayTimer = 0;
+  // it is emptied first and filled a moment later, so the same words said twice are read twice; '' only empties it
+  function say(msg) {
+    if (!live) return;
+    clearTimeout(sayTimer); live.textContent = '';
+    if (msg) sayTimer = setTimeout(function () { live.textContent = msg; }, 100);
+  }
   var keyEl = form.querySelector('input[name="access_key"]'), KEY = keyEl ? keyEl.value : '';
   var submit = form.querySelector('.qf-submit'), submitText = submit.firstChild.textContent;
   var tried = false, sending = false;
@@ -98,7 +115,7 @@
   /* ---------- snow removal is for commercial properties only ---------- */
   // Ground snow removal is for plazas and large commercial properties (services.html, residential.html), so while
   // Residential is chosen the "Snow removal (commercial)" chip is unticked and disabled (dimmed in site.css; its name says
-  // why). Commercial or no type chosen: it can be ticked. Run before the hint is matched to the ticks, at the start,
+  // why; a screen reader hears it once, in #q-live, when a tick is actually taken off). Commercial or no type chosen: it can be ticked. Run before the hint is matched to the ticks, at the start,
   // on every change of type and after Back or a reload.
   // A tick that Residential took away (ticked by the visitor or by ?service=snow) is remembered (snowWas) and put back
   // when Commercial is chosen again, so a mis-tap on Residential does not lose it; collect() never sends it with
@@ -107,7 +124,7 @@
   function syncSnow() {
     if (!snowB) return;
     var res = typeValue() === 'Residential';
-    if (res) { if (snowB.checked) snowWas = true; snowB.checked = false; }
+    if (res) { if (snowB.checked) { snowWas = true; say(MSG.snowOff); } snowB.checked = false; }
     else if (snowB.disabled && snowWas) { snowB.checked = true; snowWas = false; }
     snowB.disabled = res;
   }
@@ -339,9 +356,12 @@
   }
   function busy(on) {
     sending = on;
-    submit.disabled = on;  // a second click or Enter while sending does nothing (the submit handler checks `sending` too)
+    // a second click or Enter while sending does nothing (the submit handler checks `sending`). The button is marked
+    // aria-disabled, not disabled: a disabled button would drop the keyboard focus to the page for up to SEND_TIMEOUT.
+    if (on) submit.setAttribute('aria-disabled', 'true'); else submit.removeAttribute('aria-disabled');
     submit.firstChild.textContent = on ? MSG.sending : submitText;
     if (on) form.setAttribute('aria-busy', 'true'); else form.removeAttribute('aria-busy');
+    say(on ? MSG.sendingLive : '');  // the panel that follows is announced itself
   }
   function send(d) {
     var done = false, ctrl = window.AbortController ? new AbortController() : null, timer;
@@ -388,13 +408,12 @@
     tried = true;
     var bad = validate();
     if (bad) { clearStatus(); bad.focus(); return; }
-    if (KEY) {
-      // a filled honeypot (ours or Web3Forms' botcheck) is a bot: nothing is sent, and it sees the usual success
-      if (hp.value || (bot && bot.checked)) { showDone(collect()); return; }
-      send(collect());
-      return;
-    }
-    if (hp.value) { showFallback([MSG.failed, MSG.failed], MSG.reach, 'warn'); return; } // filled honeypot (a bot): reported as not sent, no email opened
+    // a spam trap (our honeypot filled, Web3Forms' botcheck ticked, or a submit within TRAP_MS of the script's start): nothing
+    // is sent and no email app opens; it is reported as not sent, with the address and the phone number (never a success,
+    // so a real person caught by mistake still knows and can reach us). A later submit with the traps clear goes as usual.
+    // hp may be missing on a quote.html cached from before the honeypot's rename (the host ignores ?v=): the other traps still work.
+    if ((hp && hp.value) || (bot && bot.checked) || now() - T0 < TRAP_MS) { showFallback([MSG.failed, MSG.failed], MSG.reach, 'warn'); return; }
+    if (KEY) { send(collect()); return; }
     handOff([MSG.ready, MSG.readyCut], MSG.readyReach, 'next');
   });
 

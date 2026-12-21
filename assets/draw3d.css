@@ -26,9 +26,9 @@
 .d3-pin.is-on{border-color:rgba(111,76,42,.6);color:var(--charcoal);opacity:1!important;-webkit-backdrop-filter:none;backdrop-filter:none;
   background:linear-gradient(180deg,var(--gold-l) 0%,#CDA266 45%,var(--gold) 78%,var(--gold-d) 100%);
   box-shadow:inset 0 1px 0 rgba(255,240,214,.8),inset 0 -1px 2px rgba(111,76,42,.3),0 2px 0 #6F4C2A,0 6px 12px -2px rgba(0,0,0,.6)}
-/* a pin whose part is hidden behind the model: no ring, small and faint (draw3d.js sets scale and opacity) */
 /* without backdrop blur the model lines would show through the pin digits: make the disc nearly opaque */
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.d3-pin:not(.is-on):not(.is-hid){background-color:rgba(22,21,23,.9)}}
+/* a pin whose part is hidden behind the model: no ring, small and faint (draw3d.js sets scale and opacity) */
 .d3-pin.is-hid{border-color:transparent;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .d3-pin:focus-visible{outline:2px solid var(--gold-l);outline-offset:3px;border-radius:50%}
 @media (prefers-reduced-motion:no-preference){

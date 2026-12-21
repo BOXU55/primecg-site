@@ -2,15 +2,40 @@
 /* Brand guide fonts: Cinzel (headings) + Inter (text), self-hosted latin subsets from Google Fonts (OFL). */
 @font-face{font-family:"Cinzel";src:url(fonts/cinzel.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+/* Fallback faces (audit A2). While Cinzel and Inter load (font-display:swap), the text is set in these local fonts,
+   sized to take about the room that Cinzel and Inter take, so a heading or a paragraph keeps its line count and nothing
+   below it moves when the fonts arrive (tuned on every page on phones 360 to 412 px wide and on computers at 1320 and
+   1366 px). Nothing is downloaded, and once the fonts are in these are not used. size-adjust sets the width; the ascent
+   and descent are the brand font's own (Cinzel 976 and 372, Inter 1984 and 494 per em) divided by size-adjust, so the
+   baseline sits where the brand font puts it. Times New Roman and Arial, or their metric twins Liberation, Tinos and
+   Arimo. Inter by weight: 400 (text), 500 (menu, chips), 600 (buttons, labels: Arial Bold) and 700. The phone layout
+   has its own, wider Cinzel fallback ("Cinzel Fallback Phone", used in PHONE LAYOUT below). The narrowest phones (up to
+   350 px, where the big headings stop shrinking) have two more, after the four Inter faces: "Cinzel Fallback 320", whose
+   size-adjust is set per group of letters (unicode-range) to Cinzel's own widths, since Cinzel's small capitals run
+   much wider than Times's lower case and its capitals and stops about as wide or narrower, and "Inter Fallback 320"
+   for the ledes (up to 330 px only). Tuned with the fonts held back on every page at 320 px, checked from 325 to 350. */
+@font-face{font-family:"Cinzel Fallback";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Tinos");size-adjust:134%;ascent-override:72.84%;descent-override:27.76%;line-gap-override:0%}
+@font-face{font-family:"Cinzel Fallback Phone";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Tinos");size-adjust:142%;ascent-override:68.73%;descent-override:26.2%;line-gap-override:0%}
+@font-face{font-family:"Inter Fallback";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Arimo");font-weight:400;size-adjust:108%;ascent-override:89.7%;descent-override:22.33%;line-gap-override:0%}
+@font-face{font-family:"Inter Fallback";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Arimo");font-weight:500;size-adjust:98%;ascent-override:98.85%;descent-override:24.61%;line-gap-override:0%}
+@font-face{font-family:"Inter Fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Arimo Bold");font-weight:600;size-adjust:98%;ascent-override:98.85%;descent-override:24.61%;line-gap-override:0%}
+@font-face{font-family:"Inter Fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Arimo Bold");font-weight:700;size-adjust:100%;ascent-override:96.88%;descent-override:24.12%;line-gap-override:0%}
+@font-face{font-family:"Cinzel Fallback 320";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Tinos");size-adjust:99.6%;ascent-override:97.99%;descent-override:37.35%;line-gap-override:0%}
+@font-face{font-family:"Cinzel Fallback 320";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Tinos");size-adjust:114.2%;ascent-override:85.46%;descent-override:32.57%;line-gap-override:0%;unicode-range:U+43-44,U+47-48,U+4E-4F,U+51,U+55,U+5A}
+@font-face{font-family:"Cinzel Fallback 320";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Tinos");size-adjust:72.5%;ascent-override:134.62%;descent-override:51.31%;line-gap-override:0%;unicode-range:U+21,U+2C,U+2E,U+3A-3B}
+@font-face{font-family:"Cinzel Fallback 320";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Tinos");size-adjust:121.4%;ascent-override:80.4%;descent-override:30.64%;line-gap-override:0%;unicode-range:U+62,U+65,U+69-6B,U+6D,U+70,U+73,U+77-79}
+@font-face{font-family:"Cinzel Fallback 320";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Tinos");size-adjust:153.9%;ascent-override:63.42%;descent-override:24.17%;line-gap-override:0%;unicode-range:U+61,U+63-64,U+66-68,U+6E-6F,U+71,U+75-76,U+7A}
+@font-face{font-family:"Cinzel Fallback 320";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Tinos");size-adjust:199.3%;ascent-override:48.97%;descent-override:18.67%;line-gap-override:0%;unicode-range:U+6C,U+72,U+74}
+@font-face{font-family:"Inter Fallback 320";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Arimo");font-weight:400;size-adjust:106.5%;ascent-override:90.97%;descent-override:22.65%;line-gap-override:0%}
 
 :root{
   --charcoal:#161517; --graphite:#2A2A2D; --ink:#1F1F22; --off:#F5F3EF; --paper:#ECE7DF;
-  --gold:#B8925E; --gold-l:#DEAF6F; --gold-d:#A87641; --gold-t:#8C6234; --red:#C4333A;
+  --gold:#B8925E; --gold-l:#DEAF6F; --gold-d:#A87641; --gold-t:#8C6234;
   --wa:#138A3D; --call:#1F6FE0;
   --on-dark:#ECE8E1; --muted-d:#B9B3A8; --muted-l:#57534D;
   --rule-d:rgba(184,146,94,.26); --rule-l:rgba(31,31,34,.14);
-  --serif:"Cinzel","Trajan Pro","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --sans:"Inter","Helvetica Neue",Arial,system-ui,sans-serif;
+  --serif:"Cinzel","Cinzel Fallback","Trajan Pro","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Inter","Inter Fallback","Helvetica Neue",Arial,system-ui,sans-serif;
   --paper-accent:#7A5530;
   --gold-edge:#6F4C2A; /* underside of the 3D gold buttons */
   /* inlaid rule over the numbered lists: brass bright at the left, fading into the plain rule at the right */
@@ -56,7 +81,7 @@ h1,h2,h3{margin:0;font-weight:400}
 .h2{font:400 46px/1.12 var(--serif);letter-spacing:.005em;text-wrap:balance}
 .h3{font:500 27px/1.2 var(--serif)}
 .h1 em,.h2 em{font-style:normal;color:var(--accent-strong)}
-.light .h1 em,.light .h2 em{color:var(--gold-t)}
+.light .h2 em{color:var(--gold-t)}
 .paper .h2 em{color:var(--paper-accent)}
 /* brass lettering (owner-approved, r20). Large type only: the gold <em> words of the .h1/.h2 headings and the large serif
    numerals (.principles, .index, .steps, services .num). On dark grounds they are shaded like the logo lettering and the
@@ -139,11 +164,11 @@ h1,h2,h3{margin:0;font-weight:400}
 .btn-line:hover,.nav .nav-mail:hover{background-color:rgba(255,255,255,.09);border-color:var(--gold-l);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.25),0 10px 24px -10px rgba(0,0,0,.75)}
 .btn-line{color:inherit}
 .btn-line:active,.nav .nav-mail:active{background-color:rgba(0,0,0,.12);box-shadow:inset 0 1px 2px rgba(0,0,0,.35),0 3px 8px -6px rgba(0,0,0,.7)}
-.light .btn-line,.paper .btn-line{background-color:rgba(22,21,23,.045);background-image:linear-gradient(135deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,.3) 34%,rgba(255,255,255,0) 54%,rgba(255,255,255,0) 80%,rgba(255,255,255,.35) 100%);border-color:rgba(140,98,52,.45);
+.light .btn-line{background-color:rgba(22,21,23,.045);background-image:linear-gradient(135deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,.3) 34%,rgba(255,255,255,0) 54%,rgba(255,255,255,0) 80%,rgba(255,255,255,.35) 100%);border-color:rgba(140,98,52,.45);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(22,21,23,.06),0 8px 18px -12px rgba(22,21,23,.45)}
-.light .btn-line:hover,.paper .btn-line:hover{background-color:rgba(22,21,23,.07);border-color:var(--gold-t);
+.light .btn-line:hover{background-color:rgba(22,21,23,.07);border-color:var(--gold-t);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(22,21,23,.08),0 10px 22px -12px rgba(22,21,23,.5)}
-.light .btn-line:active,.paper .btn-line:active{background-color:rgba(22,21,23,.1);box-shadow:inset 0 1px 2px rgba(22,21,23,.2),0 3px 8px -6px rgba(22,21,23,.4)}
+.light .btn-line:active{background-color:rgba(22,21,23,.1);box-shadow:inset 0 1px 2px rgba(22,21,23,.2),0 3px 8px -6px rgba(22,21,23,.4)}
 @media (prefers-reduced-motion:no-preference){
   .btn-mail{transition:transform .22s cubic-bezier(.2,.7,.3,1),box-shadow .22s cubic-bezier(.2,.7,.3,1),background-color .2s,color .2s}
   .btn-mail:hover{transform:translateY(-2px)}
@@ -159,8 +184,6 @@ h1,h2,h3{margin:0;font-weight:400}
 .cta-pair{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
 .btn-line.btn-xl{padding-left:30px;padding-right:30px}
 .dark .btn-line svg{color:var(--gold-l)}
-.cta-note{margin:14px 0 0;font-size:14.5px;color:var(--muted)}
-.cta-note a{color:var(--gold-l);text-underline-offset:3px}
 /* cross-links under a hero's buttons (Residential <-> Commercial, Services -> both) */
 .xlinks{margin:0;font-size:15.5px;color:var(--muted)}
 .xlinks a{display:inline-flex;align-items:center;gap:10px;vertical-align:bottom;color:var(--gold-l);text-underline-offset:3px;font-weight:500;white-space:nowrap}
@@ -223,7 +246,6 @@ h1,h2,h3{margin:0;font-weight:400}
 .d3-switch~.key{min-height:calc(4*(22px + 15px*1.62 + 1px) + 1px);align-content:start}
 /* safety net if assets/draw3d.css or draw3d.js does not load: show only the SVG drawing and its key */
 .d3:not(.d3-on) .d3-pins,.d3:not(.d3-on) .d3-switch{display:none}
-.key-cap{margin:18px 0 0;font:500 11.5px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 
 /* sections */
 .sec{padding:128px 0}
@@ -277,7 +299,6 @@ h1,h2,h3{margin:0;font-weight:400}
 .more{display:inline-flex;align-items:center;gap:10px;margin-top:auto;font:600 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--accent);padding:8px 0;border-bottom:1px solid currentColor}
 .more svg{width:16px;height:16px}
 .more:hover{color:var(--ink)}
-.dark .more:hover{color:var(--gold-l)}
 @media (prefers-reduced-motion:no-preference){.more{transition:color .2s}.more svg{transition:transform .25s ease}.more:hover svg{transform:translateX(4px)}}
 /* home: the Residential and Commercial panels close the services section, under the trade groups */
 .who-split{margin-top:64px}
@@ -384,7 +405,6 @@ h1,h2,h3{margin:0;font-weight:400}
 .group-body > p{font-size:18px;margin-bottom:36px}
 .svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
 .svc > div{padding:26px 0 28px;border-top:1px solid var(--rule)}
-.svc.one{grid-template-columns:1fr}
 .svc > .wide{grid-column:1/-1}
 .svc h3{font:500 23px/1.2 var(--serif);margin-bottom:14px}
 /* services groups: headings in one row share a height, so the lists beside a two-line heading start level */
@@ -425,7 +445,7 @@ h1,h2,h3{margin:0;font-weight:400}
 .send li{counter-increment:sd;position:relative;padding:5px 0 5px 34px;font-size:15.5px}
 .send li::before{content:counter(sd,decimal-leading-zero);position:absolute;left:0;top:7px;font:600 12.5px/1.6 var(--sans);letter-spacing:.06em;color:var(--accent)}
 .send .small{margin:0;font-size:14.5px}
-.light .send .mail-link,.paper .send .mail-link{color:var(--ink)}
+.light .send .mail-link{color:var(--ink)}
 /* services hero: all services by name, in balanced columns (tools/build.py places each item by row and column) */
 .all-svc{padding-bottom:86.4px}
 .page-hero .wrap.all-svc{padding-top:0;display:block}
@@ -496,7 +516,8 @@ h1,h2,h3{margin:0;font-weight:400}
 .fld [aria-invalid=true]{border-color:#F08A8F}
 .fld [aria-invalid=true]:focus{border-color:#F08A8F;outline-color:#F08A8F}
 .err{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;font-size:14px;line-height:1.35;color:#F5A5A9}
-.err::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-top:1px;border-radius:50%;background:#F08A8F;color:var(--charcoal);font:700 11px/1 var(--sans)}
+/* the "!" is drawn but not read out (alt text "" after the slash); a browser without alt text in content keeps the first value */
+.err::before{content:"!";content:"!" / "";flex:none;display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-top:1px;border-radius:50%;background:#F08A8F;color:var(--charcoal);font:700 11px/1 var(--sans)}
 /* property type: segmented control in the style of the home Residential / Commercial switch */
 /* final batch (A11): the three kinds of choice (property type, the three-way rows, the service chips) share one style:
    46 px high, the same gold border, radius, glass and shadow, and names in 600 13px/16px sentence case */
@@ -586,7 +607,8 @@ h1,h2,h3{margin:0;font-weight:400}
 .hp{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 button.btn{cursor:pointer;-webkit-appearance:none;appearance:none}
 .qf-submit{width:100%;margin-top:8px}
-.qf-submit:disabled{cursor:progress;opacity:.75}
+/* while sending, quote.js marks the button aria-disabled (not disabled), so it keeps the keyboard focus */
+.qf-submit:disabled,.qf-submit[aria-disabled="true"]{cursor:progress;opacity:.75}
 .qf-status{margin-top:0}
 .qf-status:focus{outline:none}
 .qf-status:not(:empty){margin-top:24px;padding:18px 20px;border-left:2px solid var(--gold-l);background:rgba(184,146,94,.12);font-size:15.5px}
@@ -638,15 +660,14 @@ html.js .qform:not(.is-ready) ~ .q-off{display:block;animation:q-off 0s 1.5s bot
 .qf-alt{margin-top:28px;padding-top:24px;border-top:1px solid var(--rule-d);display:flex;flex-direction:column;gap:16px}
 .qf-alt p:not(.phone){margin:0;font-size:15.5px;color:var(--muted-d)}
 .qf-alt p:not(.phone) a{color:var(--gold-l);text-underline-offset:3px}
-/* PHONES ONLY (the owner's decision): the quote form at the phone's own size, the one exception to the single desktop layout.
-   FIT (tools/build.py) gives <html> class pform and --pk on a phone only (a touch screen whose shortest side is under
-   600 px); --pk is the inverse of the page's scale there (about 3.4 on a 390 px phone in portrait). The form card then
-   takes the full width of the page, less a 12 px gutter, and is zoomed by --pk, so 1 px in the card is 1 px on the
-   phone's glass. The owner's numbers: one column, every piece of text in the card at least 16 px (the
-   fields 18 px: iOS zooms into a field whose text is under 16 px), every field, button, choice, service box and call
-   button at least 48 px high, the links inside sentences a 48 px tap area, nothing wider than the screen from 320 px
-   phones up. The heading, the lede and "What happens next" stay above it in the desktop style. Nothing here applies
-   on a computer or a tablet, nor on any other page. */
+/* PHONES ONLY (the owner's decision): the quote form card on phones. FIT (tools/build.py) gives <html> class pform,
+   --pk 1 and --pw (the viewport's width) on a phone only (a touch screen whose shortest side is under 600 px), where
+   PHONE LAYOUT (at the end of this file) sets the page at the device width. The form card then takes the full width,
+   less a 12 px gutter each side (--pk, its zoom, is always 1). The owner's numbers: one column, every piece of text in
+   the card at least 16 px (the fields 18 px: iOS zooms into a field whose text is under 16 px), every field, button,
+   choice, service box and call button at least 48 px high, the links inside sentences a 48 px tap area, nothing wider
+   than the screen from 320 px phones up. The heading, the lede and "What happens next" sit above the card. None of
+   this applies on a computer or a tablet. */
 html.pform .quote-hero .wrap{display:block;max-width:none;padding-left:0;padding-right:0}
 html.pform .q-intro{max-width:var(--wrap);margin:0 auto 64px;padding:28px var(--g) 0}
 html.pform .q-card{zoom:var(--pk);max-width:calc(var(--pw) - 24px);margin:0 12px;padding:24px 16px 22px}
@@ -845,12 +866,12 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
       so the warm halo behind it never takes small text under 4.5:1. (Today's hover brass on ivory,
       --gold-d, is 3.55:1 for the Residential/Commercial sub-headings.) */
 @media (hover:hover) and (pointer:fine){
-  .light .index a:hover .t,.paper .index a:hover .t,
-  .light .regions li[data-region]:hover b,.paper .regions li[data-region]:hover b,
-  .light .res h3 a:hover span,.paper .res h3 a:hover span{color:var(--paper-accent)}
+  .light .index a:hover .t,
+  .light .regions li[data-region]:hover b,
+  .light .res h3 a:hover span{color:var(--paper-accent)}
 }
-.light .index a:focus-visible .t,.paper .index a:focus-visible .t,
-.light .res h3 a:focus-visible span,.paper .res h3 a:focus-visible span{color:var(--paper-accent)}
+.light .index a:focus-visible .t,
+.light .res h3 a:focus-visible span{color:var(--paper-accent)}
 
 /* 3. forced colours and print: no glow (the system colours and the focus outline do the work) */
 @media (forced-colors:active){
@@ -885,12 +906,12 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
 .i-mail{flex:none}
 .mail-link .i-mail{width:1.2em;height:1.2em;color:var(--gold-l)}
 .big-mail.mail-link{display:block}.big-mail.mail-link .i-mail{width:.95em;height:.95em;vertical-align:-.16em;margin-right:.35em}
-.light .mail-link .i-mail,.paper .mail-link .i-mail{color:var(--charcoal)}
+.light .mail-link .i-mail{color:var(--charcoal)}
 .card .mail-link .i-mail{color:var(--gold-l)}
 .nav .nav-mail{display:inline-flex;align-items:center;gap:9px}
 .nav .nav-mail .i-mail{width:17px;height:17px;color:var(--gold-l)}
-.dark .btn-line .i-mail,.qf-status .btn-line .i-mail{color:var(--gold-l)}
-.light .btn-line .i-mail,.paper .btn-line .i-mail{color:var(--charcoal)}
+.dark .btn-line .i-mail{color:var(--gold-l)}
+.light .btn-line .i-mail{color:var(--charcoal)}
 /* gold buttons: the envelope takes the button text colour (black on gold, gold on the black light-section variant) */
 
 /* "Email us" panel (assets/site.js; build.py marks its buttons data-mail-menu). A mailto link does nothing on a computer
@@ -938,7 +959,7 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
 .group-side.has-mail-pop{z-index:30}
 
 /* ===== FAQ (faq.html, final batch) =====
-   Twelve questions as native <details>/<summary>, all closed, no script. Rows ruled like the site's numbered lists:
+   Nineteen questions as native <details>/<summary>, all closed, no script. Rows ruled like the site's numbered lists:
    gold number, the question in Cinzel, a plus that turns into a minus when open. The answer lines up with the question
    and keeps the reading width of the site's prose. contact.html links here under its five steps (.faq-link). */
 .faq-sec{padding:96px 0 112px}
@@ -964,19 +985,20 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
 .faq-a p:not(.phone) a:not(.mail-link){color:var(--gold-t);text-decoration:underline;text-underline-offset:3px}
 .faq-a p:not(.phone) a:not(.mail-link):hover{color:var(--ink)}
 .faq-a .mail-link{color:var(--ink)}
-/* the phone line (items 6 and 12) on its own dark plate, as it is drawn everywhere else (white number, gold 24/7 badge) */
+/* the phone line (items 7 and 19) on its own dark plate, as it is drawn everywhere else (white number, gold 24/7 badge) */
 .faq-a p.phone{display:inline-flex;padding:10px 20px 10px 10px;border:1px solid var(--rule-d);border-radius:999px;background:var(--charcoal);color:var(--on-dark);--muted:var(--muted-d)}
 .faq-link{margin:30px 0 0;color:var(--muted)}
 .faq-link a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 /* ===== end FAQ ===== */
 
-/* ===== PHONE LAYOUT (owner, 2026-12-20) =====
+/* ===== PHONE LAYOUT (owner) =====
    Phones show every page in one column at their own size. Touch screens only: a narrow window on a computer is still
    fitted by FIT (tools/build.py), and FIT gives tablets a 1320 px viewport, so neither matches. The quote form card has
    its own phone rules (html.pform, above). Body text 16-17 px, small labels 12 px or more, tap targets 44 px or more. */
 @media (max-width:1080px) and (pointer:coarse),(max-width:1080px) and (pointer:none){
   html{min-width:0}
-  :root{--g:20px}
+  /* the phone's own Cinzel fallback (the faces at the top of this file): the headings here wrap at other widths */
+  :root{--g:20px;--serif:"Cinzel","Cinzel Fallback Phone","Trajan Pro","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
   body{font-size:17px;overflow-wrap:break-word}
 
   .h1,.hero .h1,.about-hero .h1,.svc-hero .h1,.wk-hero .h1{font-size:clamp(30px,9.2vw,44px);line-height:1.14}
@@ -1107,6 +1129,9 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
 }
 /* the narrowest phones (320 px) */
 @media (max-width:350px) and (pointer:coarse),(max-width:350px) and (pointer:none){
+  /* the fallback faces for these widths (top of this file), used only while Cinzel and Inter load */
+  :root{--serif:"Cinzel","Cinzel Fallback 320","Trajan Pro","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+  @media (max-width:330px){.lede{--sans:"Inter","Inter Fallback 320","Helvetica Neue",Arial,system-ui,sans-serif;font-family:var(--sans)}}
   .brand{width:112px}
   .nav-acts{top:20px}
   .nav a.nav-quote{padding:0 10px;font-size:12px;letter-spacing:.02em}

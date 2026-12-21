@@ -685,11 +685,10 @@
   /* the mouse (or pen) pointer, [client x, client y], while it is in the window (see IP.sync) */
   var ptr = null, RO = 'ResizeObserver' in window;
   /* canvas pixels per CSS pixel: twice the size the drawing really has on the screen, and never more than 2 per CSS
-     pixel (as before). On a phone the whole 1320 px page shows at about 0.3 (the visual viewport's scale), and in a
-     narrow window FIT's zoom on <html> shrinks it the same way, so a canvas drawn at 2 per CSS pixel there had up to ten
-     times the pixels the screen shows, all drawn again each frame and then scaled down. Twice the screen's pixels, scaled
-     down by the browser as before, keeps the fine lines looking exactly as they did (drawn at the screen's own size they
-     read softer); on a computer at full size nothing changes. Pinch zoom raises the scale, and the canvas is measured and
+     pixel (as before). In a narrow window FIT's zoom on <html> shrinks the page, so a canvas drawn at 2 per CSS pixel
+     there had up to ten times the pixels the screen shows, all drawn again each frame and then scaled down. Twice the
+     screen's pixels, scaled down by the browser as before, keeps the fine lines looking exactly as they did (drawn at
+     the screen's own size they read softer); on a computer at full size nothing changes. Pinch zoom raises the scale, and the canvas is measured and
      drawn again at its new size (see remeasure below). */
   var CSSZOOM = (function () { try { return !!(window.CSS && CSS.supports && CSS.supports('zoom', '2')); } catch (e) { return false; } })();
   function ratio() {
@@ -1314,6 +1313,6 @@
     var onRM = function () { insts.forEach(function (I) { I.restart(); }); kick(); };
     if (mq.addEventListener) mq.addEventListener('change', onRM); else if (mq.addListener) mq.addListener(onRM);
   }
-  window.PCG3D = { list: insts, model: model };
+  window.PCG3D = { list: insts };
   kick();
 })();
