@@ -252,3 +252,49 @@
   if (window.MutationObserver) new MutationObserver(mark).observe(document.body, { childList: true, subtree: true });
   if (FINE.addEventListener) FINE.addEventListener('change', repoint); else if (FINE.addListener) FINE.addListener(repoint);
 })();
+
+/* Turning a tablet. Upright it has the phone layout, sideways the 1320 px page (FIT, tools/build.py), and the two are not
+   equally long, so after a turn the page would stand at some other part. The visitor's place is kept: the field in use, or
+   else the first heading, paragraph, row or field in view, is put back where it was on the screen. Only on tablets:
+   phones and computers have one layout whichever way they stand, and nothing here runs on them. */
+(function () {
+  var root = document.documentElement, vv = window.visualViewport, s = Math.min(screen.width, screen.height);
+  if (!vv || !window.MutationObserver || !(s >= 600 && s <= 1080) || !matchMedia('(pointer: coarse)').matches) return;
+  var up = root.classList.contains('pform'), at = null, y = 0, wait = 0, turning = false;
+  // where an element's top edge is, in pixels of the screen, down from the top of what is seen
+  function top(e) { return (e.getBoundingClientRect().top - vv.offsetTop) * vv.scale; }
+  function seen(e) { var t = top(e), b = t + e.getBoundingClientRect().height * vv.scale; return b > t && b > 8 && t < vv.height * vv.scale - 40; }
+  function note() {
+    var f = document.activeElement, all, e, i;
+    at = f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && seen(f) ? f : null;
+    if (!at && window.pageYOffset > 40) {
+      all = document.querySelectorAll('main h1,main h2,main h3,main p,main li,main .fld,.site-foot li');
+      for (i = 0; i < all.length && !at; i++) {
+        // sideways, the heading of a services group stands still while its group goes by: the group's own edge counts
+        e = all[i].closest('.group-side') ? all[i].closest('.group') : all[i];
+        if (top(e) > -60 && seen(e)) at = e;
+      }
+    }
+    y = at ? top(at) : 0;
+  }
+  function later(f, ms) { clearTimeout(wait); wait = setTimeout(f, ms); }
+  function back() {
+    turning = false;
+    if (at) {
+      // a field low on an upright screen may be below the edge of the sideways one: it goes to the middle at the lowest
+      y = Math.min(y, vv.height * vv.scale / 2);
+      window.scrollTo({ top: window.pageYOffset + (top(at) - y) / vv.scale, behavior: 'instant' });
+    }
+    note();
+  }
+  function moved() { if (!turning) later(note, 150); }
+  new MutationObserver(function () {
+    var now = root.classList.contains('pform');
+    if (now !== up) { up = now; turning = true; later(back, 200); }
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  // the new width reaches the page in one or more steps: the place is taken up again after the last one
+  window.addEventListener('resize', function () { if (turning) later(back, 200); });
+  window.addEventListener('scroll', moved, { passive: true });
+  document.addEventListener('focusin', moved);
+  window.addEventListener('load', moved);
+})();

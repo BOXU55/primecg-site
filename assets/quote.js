@@ -39,7 +39,10 @@
     sending: 'Sending…',
     // screen readers only (audit A4), in the hidden live region #q-live
     sendingLive: 'Sending your request…',
-    snowOff: 'Snow removal is for commercial properties only, so it was unticked.'
+    snowOff: 'Snow removal is for commercial properties only, so it was unticked.',
+    // the chosen "Best way to reach you" without its field (owner): Call or WhatsApp or text without a phone, Email without an email
+    wayPhone: 'Please enter a phone number, or choose Email.',
+    wayEmail: 'Please enter an email address, or choose Call.'
   };
   // Chrome and Edge on Windows do not pass a mailto link longer than 2,048 characters to the mail app, so the link stays under that
   var MAX_HREF = 2000;
@@ -80,7 +83,7 @@
     for (var j = 0; j < svcB.length; j++) if (svcB[j].getAttribute('data-slug') === sv) svcB[j].checked = true;
   } catch (e) { /* old browser: no preselect */ }
 
-  /* ---------- the ticked services' "For a faster quote, send us" lists, above the message box ---------- */
+  /* ---------- the ticked services' "For a faster quote, include" lists, above the message box ---------- */
   // One block (tools/build.py): the heading, the address line that every list starts with, then each ticked service's
   // own lines in the order of the boxes, under the service's name once two or more are ticked. The numbers count on
   // through whatever is shown (a CSS counter). Nothing ticked: no block.
@@ -136,16 +139,46 @@
   // again then (nothing happens when the ticks are as they were).
   window.addEventListener('pageshow', function () { syncSnow(); syncHint(true); });
 
+  /* ---------- "Get a free quote" on this page (the header button and the footer link): to the form ---------- */
+  // On quote.html both are href="#qform" (page() in tools/build.py): as links to quote.html they loaded the page again and
+  // emptied the form (owner). A plain click brings the top of the form into view, with everything typed still in it, and
+  // puts the cursor in the first field. On a touch screen the form itself takes the focus instead (only for as long as it
+  // has it), so that no keyboard slides up over it and Tab or a screen reader goes on from its start. Without this script
+  // the link is a plain jump to the form's place, where the "could not load" or the no-JavaScript note is. Once a request
+  // is sent the form is gone, and showDone() makes both links to quote.html again: a new, empty form.
+  var jumps = document.querySelectorAll('a[href="#qform"]');
+  function toForm(ev) {
+    if (form.hidden || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    form.scrollIntoView({ block: 'start', behavior: RM && !RM.matches ? 'smooth' : 'auto' });
+    var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+    if (!fine) form.setAttribute('tabindex', '-1');
+    (fine ? f.name : form).focus({ preventScroll: true });
+  }
+  for (k = 0; k < jumps.length; k++) jumps[k].addEventListener('click', toForm);
+  form.addEventListener('blur', function () { form.removeAttribute('tabindex'); });  // the form's own blur (it does not bubble)
+
   /* ---------- validation ---------- */
   var EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
   function checked(list) { for (var i = 0; i < list.length; i++) if (list[i].checked) return list[i].value; return ''; }
   function typeValue() { return checked(radios); }
+  // a number we can call (owner; "416-555-010" and "555-0100" used to pass). Written with digits, spaces, ( ) + . and -,
+  // with an extension allowed at the end: "ext 5", "ext. 5", "x5" or "#5".
+  //  - Canada and the US: ten digits, the first of them 2 to 9, with or without 1 or +1 (or 011 1, 00 1) in front.
+  //  - Any other country, +, 011 or 00 (what most other countries dial instead of 011) and the country code, which never
+  //    starts with 0: 8 to 15 digits, the 011 or 00 not counted.
+  function phoneOk(v) {
+    var m = v.match(/^(.*?)\s*(?:ext\.?|x|#)\s*\d{1,6}$/i), n = m ? m[1] : v, d = n.replace(/\D/g, ''), abroad = /^[\s(]*\+/.test(n);
+    if (!/^[\d\s()+.\-]+$/.test(n)) return false;
+    var out = /^(011|00)/.exec(d);
+    if (out) { abroad = true; d = d.slice(out[0].length); }
+    return (abroad && d.charAt(0) !== '1' ? /^[2-9]\d{7,14}$/ : /^1?[2-9]\d{9}$/).test(d);
+  }
   var RULES = [
     ['name', function () { return f.name.value.trim() ? '' : 'Please enter your name.'; }],
     ['phone', function () {
-      // an extension is allowed at the end: "ext 5", "ext. 5", "x5" or "#5"
-      var v = f.phone.value.trim(), m = v.match(/^(.*?)\s*(?:ext\.?|x|#)\s*\d{1,6}$/i), n = m ? m[1] : v, d = n.replace(/\D/g, '').length;
-      return !v || (d >= 7 && d <= 15 && /^[\d\s()+.\-]+$/.test(n)) ? '' : 'Please enter a valid phone number, or leave it blank.';
+      var v = f.phone.value.trim();
+      return !v || phoneOk(v) ? '' : 'Please check the phone number (10 digits, e.g. 437-771-1517), or use your email instead.';
     }],
     ['email', function () {
       var v = f.email.value.trim();
@@ -153,16 +186,36 @@
     }],
     // owner (r23): a phone number or an email address, either one (each still checked above when it is filled in)
     ['contact', function () { return f.phone.value.trim() || f.email.value.trim() ? '' : 'Please enter a phone number or an email address.'; }],
+    // owner: the chosen "Best way to reach you" needs its own field filled in. Only once a phone or an email is
+    // given (none at all is the message above), so a phone or an email is still enough with no way chosen or a matching one.
+    ['way', function () { var w = wayWants(); return w === 'phone' ? MSG.wayPhone : w === 'email' ? MSG.wayEmail : ''; }],
     ['address', function () { return f.address.value.trim() ? '' : 'Please enter the property address or city.'; }],
     ['type', function () { return typeValue() ? '' : 'Please choose Residential or Commercial.'; }]
   ];
+  // the field the chosen way needs and that is empty, while the other one is filled in: 'phone', 'email' or ''
+  function wayWants() {
+    var p = f.phone.value.trim(), e = f.email.value.trim(), w = checked(wayR);
+    if (!p && !e) return '';
+    return w === 'Email' ? (e ? '' : 'email') : w ? (p ? '' : 'phone') : '';
+  }
   function shown(key) { return !$('q-' + key + '-err').hidden; }
+  // the message is one span, because .err is a flex row: its "!" mark, then the message as one item that wraps as a whole.
+  // A phone number in it stays on one line (class nw, as in the panels below; owner). Our own words only (RULES),
+  // written as text, so nothing typed into the form is ever read as HTML.
+  function errText(err, msg) {
+    err.textContent = '';
+    if (!msg) return;
+    var box = el('span'), parts = msg.split(/(\d{3}-\d{3}-\d{4})/);  // the odd parts are the numbers
+    for (var i = 0; i < parts.length; i++) if (parts[i]) box.appendChild(i % 2 ? el('span', 'nw', parts[i]) : document.createTextNode(parts[i]));
+    err.appendChild(box);
+  }
   function setError(key, msg) {
     var err = $('q-' + key + '-err');
-    err.textContent = msg; err.hidden = !msg;
+    errText(err, msg); err.hidden = !msg;
     if (key === 'type') { typeBox.classList.toggle('is-bad', !!msg); for (var i = 0; i < radios.length; i++) setInvalid(radios[i], msg); }
-    else if (key === 'phone' || key === 'email' || key === 'contact') {  // the one message for both fields marks both
-      setInvalid(f.phone, shown('phone') || shown('contact')); setInvalid(f.email, shown('email') || shown('contact'));
+    else if (key === 'phone' || key === 'email' || key === 'contact' || key === 'way') {  // the one message for both fields marks both
+      var w = shown('way') ? wayWants() : '';  // the way message marks only the field it asks for
+      setInvalid(f.phone, shown('phone') || shown('contact') || w === 'phone'); setInvalid(f.email, shown('email') || shown('contact') || w === 'email');
     }
     else setInvalid(f[key], msg);
   }
@@ -172,18 +225,19 @@
     var first = null;
     for (var i = 0; i < RULES.length; i++) {
       var key = RULES[i][0];
-      if (check(key) && !first) first = key === 'type' ? (form.querySelector('input[name="type"]:checked') || radios[0]) : key === 'contact' ? f.phone : f[key];
+      if (check(key) && !first) first = key === 'type' ? (form.querySelector('input[name="type"]:checked') || radios[0]) : key === 'contact' ? f.phone : key === 'way' ? f[wayWants()] : f[key];
     }
     return first;
   }
   // after the first submit, errors clear (or update) as the visitor types
   ['name', 'phone', 'email', 'address'].forEach(function (k) {
-    var keys = k === 'phone' || k === 'email' ? [k, 'contact'] : [k];
+    var keys = k === 'phone' || k === 'email' ? [k, 'contact', 'way'] : [k];
     function upd() { if (tried) for (var i = 0; i < keys.length; i++) check(keys[i]); }
     f[k].addEventListener('input', upd);
     f[k].addEventListener('blur', upd);
   });
   for (var r = 0; r < radios.length; r++) radios[r].addEventListener('change', function () { if (tried) check('type'); });
+  for (r = 0; r < wayR.length; r++) wayR[r].addEventListener('change', function () { if (tried) check('way'); });
 
   // service: the ticked services' names in the order of the boxes (not the order they were ticked in), joined with
   // " + " ("Roofing + Fencing & Railings"); empty when none is ticked. serviceCount: how many are ticked.
@@ -392,12 +446,21 @@
     var box = $('q-done'), tpl = $('q-done-t');
     box.textContent = '';
     box.appendChild(document.importNode(tpl.content, true));
+    // the contact as typed, so that a wrong number or address is seen at once: the chosen way's own first (none chosen: the
+    // phone number, as in the form), then the other one when both were given. Missing in a quote.html cached from before.
+    var at = box.querySelector('[data-f="contact"]');
+    if (at) (d.way === 'Email' ? [d.email, d.phone] : [d.phone, d.email]).filter(function (x) { return x; }).forEach(function (x, n) {
+      if (n) at.appendChild(document.createTextNode(' or '));
+      at.appendChild(el('b', '', x));  // el() writes it as text, never as HTML
+    });
     var svc = box.querySelector('[data-f="service"]');
     if (d.service) svc.querySelector('dd').textContent = d.service; else svc.parentNode.removeChild(svc);
     box.querySelector('[data-f="address"] dd').textContent = d.address;
     box.querySelector('.qf-photos').href = photosHref(d);
     box.className = 'qf-status qf-done is-ok';
     form.hidden = true;
+    box.parentNode.classList.add('is-sent');  // on a phone the page's own "What happens next" under the card goes (site.css)
+    for (var i = 0; i < jumps.length; i++) jumps[i].setAttribute('href', 'quote.html');  // the form is gone: a new one
     box.focus();
   }
 
