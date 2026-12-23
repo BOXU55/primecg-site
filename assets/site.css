@@ -302,7 +302,15 @@ h1,h2,h3{margin:0;font-weight:400}
 /* area */
 .area-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:86.4px;align-items:center}
 /* home page: the map card's top in line with the top of the heading block beside it (final batch, A11) */
-.sec .area-grid{align-items:start}
+/* home page, the map fills its card (owner): the card is wider (560 px of the row) with less room around the map, and the
+   drawing's own empty margin lies under the card's padding. Of its 440 units the card shows 408, from 16 across and 24
+   down, so the drawing is 440/408 of the card's inside wide and is pulled up and left by those units. Its viewBox stays
+   0 0 440 440: the sweep's clip-path measures from there (tools/map.js), and browsers do not agree on a moved viewBox. The
+   service-area page keeps the whole drawing */
+.sec .area-grid{grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:64px;align-items:start}
+.map-card{padding:20px 20px 28px}
+.map-card .area{display:block;width:107.843%;max-width:none;margin:-5.882% -3.922% -1.961%}
+.map-card .area-cap{text-wrap:balance}
 .area{width:100%;height:auto}
 .area .water path{fill:rgba(184,146,94,.07);stroke:rgba(184,146,94,.35);stroke-width:.8}
 .area .rings circle{fill:none;stroke:rgba(184,146,94,.4);stroke-width:.8;stroke-dasharray:3 5}
@@ -491,10 +499,17 @@ h1,h2,h3{margin:0;font-weight:400}
 /* quote form page */
 /* in the page the order is: the words, the form, "What happens next" (.q-after), as a phone shows it. On a computer
    "What happens next" sits under the words in the left column, beside the form: the second row takes all the height the
-   form has over them (1fr), so it stays right under the lede */
+   form has over them (1fr), so it starts right under the lede */
 .quote-hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);grid-template-rows:auto 1fr;gap:0 72px;align-items:start}
 .q-intro{grid-area:1/1;padding-top:28px}
 .q-after{grid-area:2/1}
+/* computers: the steps stay on the screen beside the form while it is filled in (owner), as the headings of the
+   services page do (.group-side). They travel inside their own row of the grid, so they stop at the foot of the card. Only
+   in a window that holds the whole list (452 px and the 32 px above it): in a lower one, such as a laptop with the browser
+   zoomed to 150 %, the last step would stay under the edge of the window, so there the list scrolls with the page */
+@media (min-height:500px){html:not(.pform) .q-after{position:sticky;top:32px}}
+/* "Request received" holds the same three steps, the first ticked, so the page's own list goes (quote.js, is-sent) */
+.q-card.is-sent ~ .q-after{display:none}
 .q-card{grid-area:1/2/span 2}
 .quote-hero .h1{margin-bottom:24px}
 .q-next{margin:48px 0 16px}
@@ -548,6 +563,19 @@ h1,h2,h3{margin:0;font-weight:400}
 @media (forced-colors:active){.seg input:checked~label:last-child::before{border:3px solid Highlight}}
 .seg input:focus-visible+label{outline:2px solid var(--gold-l);outline-offset:2px}
 .seg input:checked:focus-visible+label{outline-color:#fff}
+/* computers (owner): every single choice is a button of its own, with the look of the service chips below: the
+   same glass, gold border, radius, height and 8 px gaps. The gold still slides, one option and one gap at a time. Phones and
+   upright tablets keep the rows with a ring in front of each name (html.pform, below) */
+html:not(.pform) .seg{gap:8px;padding:0;border:0;background:none;box-shadow:none}
+html:not(.pform) .seg label{padding:14px 6px;border-color:rgba(222,175,111,.64);border-radius:3px;background:rgba(255,255,255,.055);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.3)}
+html:not(.pform) .seg label:hover{border-color:rgba(222,175,111,.85);background:rgba(255,255,255,.09)}
+html:not(.pform) .seg-f.is-bad .seg label{border-color:#F08A8F}
+html:not(.pform) .seg input:checked+label{border-color:transparent;background:none;box-shadow:none}
+html:not(.pform) .seg input:checked~label:last-child::before{border-radius:3px}
+html:not(.pform) .seg input:first-child:checked~label:last-child::before{transform:translateX(calc(-100% - 8px))}
+html:not(.pform) .seg3 input:first-child:checked~label:last-child::before{transform:translateX(calc(-200% - 16px))}
+html:not(.pform) .seg3 input:nth-of-type(2):checked~label:last-child::before{transform:translateX(calc(-100% - 8px))}
 /* the same timing and easing as .d3-switch. The first appearance is a short fade (.15s, half the label's .3s colour change):
    the tab is nearly solid gold by the time the word turns dark, so the word never sits half-dark on a half-faded tab */
 @media (prefers-reduced-motion:no-preference){
@@ -688,8 +716,6 @@ html.js .qform:not(.is-ready) ~ .q-off{display:block;animation:q-off 0s 1.5s bot
    held sideways. */
 html.pform .quote-hero .wrap{display:block;max-width:none;padding-left:0;padding-right:0}
 html.pform .q-intro,html.pform .q-after{max-width:var(--wrap);margin:0 auto;padding:0 var(--g)}
-/* "Request received" holds the same three steps, the first ticked, so the page's own list under it goes (quote.js, is-sent) */
-html.pform .q-card.is-sent ~ .q-after{display:none}
 html.pform .q-card{zoom:var(--pk);max-width:calc(var(--pw) - 24px);margin:0 12px;padding:24px 16px 22px}
 html.pform .qform{scroll-margin-top:36px}
 html.pform .qf-head{flex-wrap:wrap;gap:4px 16px;margin-bottom:22px}
@@ -931,7 +957,7 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
   .h1 em,.h2 em,.principles .n,.index .n,.steps li::before,.group-side .num{color:#000!important;background:none!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
   .index,.principles,.steps{border-image:none!important;box-shadow:none!important}
   .sec,.group,.page-hero .wrap{padding-top:28px;padding-bottom:28px}
-  .group-side{position:static}
+  .group-side,html:not(.pform) .q-after{position:static}
   .hero .wrap,.hero-split .wrap,.area-grid,.about,.contact-grid{display:block}
   .closing .frame{padding:24px;border-color:#999}
 }
@@ -1115,6 +1141,13 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
   .area .clab text{font-size:20px}
   .area .home text{font-size:22px}
   .area .rlab text{font-size:17px}
+  /* home page: the card is narrow, so the map takes nearly all of it; its units are bigger on the screen there, so the
+     names need fewer of them */
+  .sec .area-grid{grid-template-columns:minmax(0,1fr);gap:40px}
+  .map-card{padding:10px 10px 22px}
+  .map-card .area .clab text{font-size:17px}
+  .map-card .area .home text{font-size:19px}
+  .map-card .area .rlab text{font-size:14px}
   .regions li{grid-template-columns:minmax(0,1fr);gap:4px}
   .regions li[data-region]::before{left:-10px}
   .regions-full .region{display:block;padding:24px 0}
@@ -1226,6 +1259,10 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
   .area .clab text{font-size:17px}
   .area .home text{font-size:19px}
   .area .rlab text{font-size:14px}
+  /* home page: the map fills its card here too (no 560 px limit), so its names need fewer units again */
+  .map-card .area .clab text{font-size:14.5px}
+  .map-card .area .home text{font-size:16.5px}
+  .map-card .area .rlab text{font-size:12px}
   .regions li{grid-template-columns:240px minmax(0,1fr);gap:18px}
   .plate{width:100%;max-width:520px;margin:0 auto}
   .panel,.card,.about-card{padding:32px}
@@ -1246,5 +1283,14 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
     html.pform .seg3 input:first-child:checked~label:last-child::before{transform:translateX(-200%)}
     html.pform .seg3 input:nth-of-type(2):checked~label:last-child::before{transform:translateX(-100%)}
   }
+}
+/* a phone held sideways: the home map is already taller than the screen, so it keeps the size and the names it had. Larger,
+   less than half of it would be on the screen at once, and the sweep of tools/map.js would never start */
+@media (min-width:600px) and (max-height:499.98px) and (max-width:1080px) and (pointer:coarse),(min-width:600px) and (max-height:499.98px) and (max-width:1080px) and (pointer:none){
+  .map-card{padding:36px}
+  .map-card .area{width:100%;margin:0}
+  .map-card .area .clab text{font-size:20px}
+  .map-card .area .home text{font-size:22px}
+  .map-card .area .rlab text{font-size:17px}
 }
 /* ===== end PHONE LAYOUT ===== */
