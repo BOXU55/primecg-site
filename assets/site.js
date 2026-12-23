@@ -298,3 +298,23 @@
   document.addEventListener('focusin', moved);
   window.addEventListener('load', moved);
 })();
+
+/* The contact bar at the bottom of a phone's screen (build.py, contact_bar; site.css says which screens have it). It is
+   there exactly while none of the page's own contact buttons can be seen, so that one is always in reach and the two never
+   show side by side: it goes while a gold quote button, a phone line, or in the footer the quote link, the address or the
+   last line (the end of the page is never covered) is on the screen, and comes back after it. Where the bar cannot work,
+   the class no-bar leaves the header its quote button (site.css); the script tag sets it when this file does not load. */
+(function () {
+  var bar = document.querySelector('.dock'), seen = [],
+    own = document.querySelectorAll('main .btn-mail, main .phone .ic, .site-foot .foot-cta[href*="quote.html"], .foot-mail, .foot-id .ic, .foot-base');
+  if (!window.IntersectionObserver) { document.documentElement.classList.add('no-bar'); return; }
+  if (!bar) return;
+  var io = new IntersectionObserver(function (list) {
+    list.forEach(function (x) {
+      var i = seen.indexOf(x.target);
+      if (x.isIntersecting && i < 0) seen.push(x.target); else if (!x.isIntersecting && i >= 0) seen.splice(i, 1);
+    });
+    bar.classList.toggle('is-on', !seen.length);
+  }, { rootMargin: '-12px 0px -76px 0px' });  // the screen above the place the bar takes, less a sliver at the top
+  [].forEach.call(own, function (e) { io.observe(e); });
+})();

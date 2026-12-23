@@ -179,6 +179,12 @@ h1,h2,h3{margin:0;font-weight:400}
 /* primary "Get a free quote" with a separate, secondary glass email button beside it */
 .cta-pair{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
 .btn-line.btn-xl{padding-left:30px;padding-right:30px}
+/* "Email us" with the address on its second line (owner); as high as the quote button beside it, and narrow enough for the
+   two to stand side by side in the smallest column they have (521 px, the service-area page) */
+.btn-line.btn-addr.btn-xl{min-height:72px;padding:8px 17px;gap:12px}
+.cta-pair .btn-addr{align-self:stretch}
+.btn-addr > span{display:flex;flex-direction:column;gap:4px;text-align:left}
+.btn-addr .addr{font:500 15px/1.2 var(--sans);letter-spacing:.01em;text-transform:none;color:var(--accent-strong)}
 .dark .btn-line svg{color:var(--gold-l)}
 /* cross-links under a hero's buttons (Residential <-> Commercial, Services -> both) */
 .xlinks{margin:0;font-size:15.5px;color:var(--muted)}
@@ -1085,6 +1091,8 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
 
   /* buttons: full width, one under the other */
   .btn,.btn-xl,.btn-line.btn-xl{padding:18px 18px;font-size:14.5px;letter-spacing:.1em;gap:12px}
+  .btn-line.btn-addr.btn-xl{min-height:60px;padding:8px 18px}
+  .btn-addr .addr{font-size:15.5px}
   .hero-cta{align-items:stretch}
   .cta-pair,.closing .cta-pair,.cta-pair.ask{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:14px}
   .cta-pair.ask .btn,.snow-note .btn{padding:17px 16px;font-size:14px;white-space:normal}
@@ -1294,3 +1302,44 @@ html.pform .qf-privacy a,html.pform .qf-alt p:not(.phone) a,html.pform .qf-statu
   .map-card .area .rlab text{font-size:17px}
 }
 /* ===== end PHONE LAYOUT ===== */
+
+/* ===== contact bar (owner) =====
+   Phones held upright: the quote button, WhatsApp and call at the bottom of the screen, on every page but the quote form's
+   (build.py, contact_bar). site.js gives it .is-on while none of the page's own contact buttons is on the screen; without
+   the script it never shows, and the header keeps its quote button (also when site.js does not load: class no-bar). Phones only: a tablet, a computer and a phone held sideways (too low for it) do not have it.
+   Phones that have the bar have no quote button in the header (two of them were on the first screen): a short line stands in
+   its place, across from the logo (build.py, HEAD_LINE). */
+.dock,.brand-line{display:none}
+@media screen and (max-width:599.98px) and (orientation:portrait) and (pointer:coarse),screen and (max-width:599.98px) and (orientation:portrait) and (pointer:none){
+  .dock{display:flex;align-items:center;gap:14px;position:fixed;z-index:40;left:0;right:0;bottom:0;padding:10px var(--g) calc(14px + env(safe-area-inset-bottom,0px));
+    border-top:1px solid rgba(222,175,111,.42);box-shadow:0 -6px 18px -6px rgba(0,0,0,.4);
+    visibility:hidden;transform:translateY(calc(100% + 24px))}
+  .dock.is-on{visibility:visible;transform:none}
+  .dock .btn{flex:1 1 auto;min-width:0;height:50px;padding:0 10px;font-size:14px;letter-spacing:.07em;gap:10px;white-space:nowrap}
+  .dock .phone{flex:none;flex-wrap:nowrap;gap:12px}
+  .dock .phone .ic{width:50px;height:50px}
+  /* the quote and the "Email us" button stand one over the other here: their icons and words start on the same line */
+  .btn-line.btn-addr.btn-xl{justify-content:flex-start;padding-left:calc(50% - 98px)}
+  html.js:not(.no-bar) .nav-acts{display:none}
+  /* takes the room the logo leaves, so it never goes to a row of its own */
+  html.js:not(.no-bar) .brand-line{display:block;flex:1 1 0;min-width:0;margin:0;padding-left:12px;text-align:right;font:400 min(3.95vw,17.5px)/1.4 var(--serif);color:var(--on-dark)}
+  .brand-line span{display:block}
+  .brand-line span + span{color:var(--gold-l)}
+  /* a control reached with the keyboard is scrolled clear of the bar */
+  html:has(.dock){scroll-padding-bottom:88px}
+  @media (max-width:374.98px){.dock{gap:12px}.dock .phone{gap:10px}}
+  @media (max-width:350px){
+    html.js:not(.no-bar) .brand-line{font-size:4.1vw}
+    .dock{gap:10px;padding-left:14px;padding-right:14px}
+    .dock .btn{font-size:12.5px;letter-spacing:.04em;gap:8px}
+    .dock .phone{gap:8px}
+    .dock .phone .ic{width:48px;height:48px}
+  }
+  /* narrower still (a foldable's outer screen, a page made larger in the browser): the words on two lines, without the icon */
+  @media (max-width:310px){html.js:not(.no-bar) .brand-line{padding-left:8px;font-size:11.5px;line-height:1.3}.dock .btn{white-space:normal;line-height:1.2;padding:0 6px;text-align:center}.dock .btn svg{display:none}}
+  @media (prefers-reduced-motion:no-preference){
+    .dock{transition:transform .26s cubic-bezier(.3,.7,.25,1),visibility 0s .26s}
+    .dock.is-on{transition-delay:0s}
+  }
+}
+/* ===== end contact bar ===== */
