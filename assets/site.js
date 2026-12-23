@@ -161,7 +161,15 @@
   // itself does (a web font that arrives late can rewrap a heading above the button).
   function refit() { if (cur) place(true); }
   window.addEventListener('resize', refit);
-  if (window.ResizeObserver) new ResizeObserver(refit).observe(document.body);
+  // Not only the page's own size: the hero's text stands in the middle beside a taller drawing, so it can grow, and move
+  // its buttons, while the page stays as high as it was. So everything that holds a button is watched too.
+  if (window.ResizeObserver) {
+    var sizes = new ResizeObserver(refit);
+    sizes.observe(document.body);
+    [].forEach.call(document.querySelectorAll('[data-mail-menu]'), function (btn) {
+      for (var e = btn.parentElement; e && e !== document.body; e = e.parentElement) sizes.observe(e);
+    });
+  }
   // A panel in a side column moves in the window as that column does: up with the page, then not at all while the column
   // is stuck. The side it opened on can run out of room that way, so there it is put back in place as the page scrolls.
   window.addEventListener('scroll', function () { if (cur && host !== document.body) place(true); });
